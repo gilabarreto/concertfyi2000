@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `0d4b591` (popup de lojas+Amazon no Keep Listening; card de lojas na Home em `e245ac4`).
+Último commit relevante: `90482f5` (Keep Listening da Home no carrossel das venues; popup de lojas+Amazon no artista em `0d4b591`).
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
