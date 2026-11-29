@@ -3,7 +3,8 @@ import Icon from "../Icon";
 import { faXmark } from "@fortawesome/free-solid-svg-icons/faXmark";
 
 import { useT } from "../../i18n";
-export default function VendorPopup({ icon, title, vendors }) {
+// `trigger` swaps the pill for another opener (a disco cover in Keep Listening).
+export default function VendorPopup({ icon, title, vendors, trigger }) {
   const t = useT();
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -11,15 +12,19 @@ export default function VendorPopup({ icon, title, vendors }) {
 
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => dialogRef.current.showModal()}
-        className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-full border border-zinc-300 text-[12px] leading-4 whitespace-nowrap text-zinc-500 hover:border-red-600 hover:text-red-600"
-      >
-        <Icon icon={icon} className="text-[0.65rem]" />
-        {title}
-      </button>
+      {trigger ? (
+        trigger(() => dialogRef.current.showModal())
+      ) : (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => dialogRef.current.showModal()}
+          className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-full border border-zinc-300 text-[12px] leading-4 whitespace-nowrap text-zinc-500 hover:border-red-600 hover:text-red-600"
+        >
+          <Icon icon={icon} className="text-[0.65rem]" />
+          {title}
+        </button>
+      )}
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
@@ -55,7 +60,7 @@ export default function VendorPopup({ icon, title, vendors }) {
                 href={vendor.href}
                 download={vendor.download}
                 target={vendor.download ? undefined : "_blank"}
-                rel="noopener noreferrer"
+                rel={vendor.rel || "noopener noreferrer"}
               >
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${vendor.domain}&sz=64`}

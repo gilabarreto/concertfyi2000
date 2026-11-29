@@ -234,5 +234,9 @@
   "doors {time}": "puertas {time}",
   "Search on Genius": "Buscar en Genius",
   "Record shops near {city}": "Tiendas de discos cerca de {city}",
-  "Directions": "Cómo llegar"
+  "Directions": "Cómo llegar",
+  "Buy {album}": "Comprar {album}",
+  "Check availability": "Ver disponibilidad",
+  "Record shops": "Tiendas de discos",
+  "Find nearby": "Buscar cerca"
 }
