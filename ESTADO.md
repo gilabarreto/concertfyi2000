@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `e245ac4` (lojas de discos perto da cidade na Home, card escondido até a carga no D1).
+Último commit relevante: `0d4b591` (popup de lojas+Amazon no Keep Listening; card de lojas na Home em `e245ac4`).
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
@@ -14,8 +14,8 @@ Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedi
 ## Falta para terminar
 
 - Lojas de discos: depois de ~2026-12-01 o dono roda `cd server && npx wrangler d1 execute concertfyi --remote --file ../data/record-shops-2026-11-18.0.sql -y` (8.228 lojas, arquivo só nesta máquina).
-- Novos itens no SUGESTOES (2026-11-29): área do usuário (login Google x link mágico, esperando o dono),
-  popup de lojas/Discogs no artista (lista de contas à mão), Instagram (dono cria app na Meta).
+- Novos itens no SUGESTOES (2026-11-29): área do usuário (login Google: dono cria OAuth client),
+  Discogs só com lista de contas à mão, Instagram (dono cria app na Meta).
 - Overture `2026-10-21.0` → `2026-11-18.0` carregando pela Action (fim ~2026-12-01). Conferir ~338.655
   venues no D1 depois. Próximas atualizações já usam `plan()` (`8915fc5`).
 - Backup no repo privado `concertfyi-data`: `artists.csv` completo ~2026-12-08 (conferir ~3.188 com mbid).
