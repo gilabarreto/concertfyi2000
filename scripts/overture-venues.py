@@ -30,6 +30,9 @@ CATEGORIES = [
     "dance_club", "nightlife_venue", "comedy_club", "casino", "alcoholic_beverage_venue",
     "bar", "brewery", "social_club",
 ]
+# Loja de discos (card Record shops da Home). O Overture não separa vinil: a categoria junta
+# loja de instrumento e locadora, que server/recordShops.js tira pelo nome.
+SHOP = "music_and_dvd_store"
 STAGE_NAME = (
     r"(?i)\b(stage|live|music|hall|theat|arena|ballroom|lounge|saloon|tavern|pub|club|amphi"
     r"|pavilion|roadhouse|cabaret|jazz|blues)\b"
@@ -87,7 +90,8 @@ def main():
     if not os.path.exists(NEW):
         db.sql(f"""
         COPY (
-          SELECT id, names.primary AS name, basic_category AS category,
+          SELECT id, names.primary AS name,
+            if(taxonomy.primary = '{SHOP}', '{SHOP}', basic_category) AS category,
             round((bbox.ymin + bbox.ymax) / 2, 6) AS lat, round((bbox.xmin + bbox.xmax) / 2, 6) AS lon,
             websites[1] AS website, phones[1] AS phone,
             concat_ws(', ', addresses[1].freeform, addresses[1].locality, addresses[1].region) AS address
@@ -95,7 +99,7 @@ def main():
                             hive_partitioning = 1)
           WHERE bbox.xmin BETWEEN -170 AND -50 AND bbox.ymin BETWEEN 15 AND 75
             AND addresses[1].country IN ('US', 'CA') AND names.primary IS NOT NULL
-            AND (basic_category IN ({", ".join(repr(c) for c in CATEGORIES)})
+            AND (basic_category IN ({", ".join(repr(c) for c in CATEGORIES)}) OR taxonomy.primary = '{SHOP}'
                  OR (basic_category IN ('restaurant', 'event_or_party_service', 'social_or_community_service')
                      AND regexp_matches(names.primary, '{STAGE_NAME}')))
         ) TO '{NEW}.part' (FORMAT parquet)""")

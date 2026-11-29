@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { faBuilding } from "@fortawesome/free-solid-svg-icons/faBuilding";
-import { useCitySetlists, useLocalEvents } from "../api/queries";
+import { faCompactDisc } from "@fortawesome/free-solid-svg-icons/faCompactDisc";
+import { useCitySetlists, useLocalEvents, useRecordShops } from "../api/queries";
 import { artistOf, getExploreEvents, getUpcomingConcertsByCity } from "../helpers/selectors";
 import CardTitle from "./ArtistPage/CardTitle";
 import Icon from "./Icon";
@@ -156,6 +157,56 @@ function VenueCarousel({ venues, events, city, loading }) {
   );
 }
 
+// Lojas de discos da cidade (Overture, server/overture.js:recordShops). Sem lista, sem card.
+function RecordShops({ city, lat, long }) {
+  const t = useT();
+  const shops = useRecordShops(lat, long).data?.shops || [];
+  if (!shops.length) return null;
+  return (
+    <section
+      aria-label={t("Record shops near {city}", { city })}
+      className="w-full min-w-0 bg-white px-4 pb-4 space-y-2"
+    >
+      <CardTitle>{t("Keep Listening")}</CardTitle>
+      <p className="text-center text-sm text-zinc-500">{t("Record shops near {city}", { city })}</p>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
+        {shops.slice(0, 6).map((shop) => (
+          <li key={shop.id} className="min-w-0 flex items-start gap-3">
+            <Icon icon={faCompactDisc} className="mt-1 w-4 shrink-0 text-red-600" />
+            <div className="min-w-0">
+              {shop.website ? (
+                <a
+                  href={shop.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold hover:text-red-800"
+                >
+                  {shop.name}
+                </a>
+              ) : (
+                <span className="font-semibold">{shop.name}</span>
+              )}
+              <p className="text-sm text-zinc-500 truncate">
+                {[`${shop.km} km`, shop.address].filter(Boolean).join(" · ")}
+              </p>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  [shop.name, shop.address].filter(Boolean).join(", "),
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-red-600 hover:text-red-800"
+              >
+                {t("Directions")}
+              </a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function HomeDiscovery({ location }) {
   const t = useT();
   const mobile = useIsSmallScreen(640);
@@ -219,6 +270,7 @@ export default function HomeDiscovery({ location }) {
         city={city}
         loading={setlists.isLoading}
       />
+      <RecordShops city={city} lat={lat} long={long} />
       {exploreEvents.length > 0 && (
         <section
           aria-label={t("Explore Events")}

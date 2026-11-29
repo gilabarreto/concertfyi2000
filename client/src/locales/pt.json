@@ -232,5 +232,7 @@
   "Postponed": "Adiado",
   "Rescheduled": "Remarcado",
   "doors {time}": "portas {time}",
-  "Search on Genius": "Buscar no Genius"
+  "Search on Genius": "Buscar no Genius",
+  "Record shops near {city}": "Lojas de discos perto de {city}",
+  "Directions": "Como chegar"
 }

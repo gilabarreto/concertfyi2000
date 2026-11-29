@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
-const { overtureVenue } = require("./overture");
+const { overtureVenue, recordShops } = require("./overture");
 
 // O schema de verdade num SQLite em memória, por trás da mesma interface do D1.
 function d1(rows) {
@@ -97,4 +97,36 @@ test("an added word matches only a venue-typed place; a miss is not-found", asyn
 
 test("without a database it skips", async () => {
   assert.equal((await overtureVenue(undefined, at("The Arrowhead"))).status, "skipped");
+});
+
+test("record shops: nearest first, instrument and video stores left out", async () => {
+  const shop = (id, name, lat, lon) => ({ id, name, category: "music_and_dvd_store", lat, lon });
+  const db = d1([
+    ...rows,
+    shop("far", "Recordland", 51.03, -114.03),
+    shop("near", "Sloth Records", 51.039, -114.072),
+    shop("g", "Guitarworks", 51.04, -114.07),
+    shop("v", "Blockbuster Video", 51.04, -114.07),
+    shop("away", "Shed Rekkids", 53.5, -113.5),
+  ]);
+  const shops = await recordShops(db, { lat: 51.0381, long: -114.0716 });
+  assert.deepEqual(
+    shops.map((s) => s.id),
+    ["near", "far"],
+  );
+  assert.equal(shops[0].long, -114.072);
+  assert.equal(await recordShops(undefined, { lat: 51, long: -114 }).then((s) => s.length), 0);
+});
+
+test("a record shop is never taken for the venue of a show", async () => {
+  const db = d1([
+    {
+      id: "r",
+      name: "Sloth Records",
+      category: "music_and_dvd_store",
+      lat: 51.0381,
+      lon: -114.0716,
+    },
+  ]);
+  assert.equal((await overtureVenue(db, at("Sloth Records"))).status, "not-found");
 });

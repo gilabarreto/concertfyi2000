@@ -22,6 +22,7 @@ import {
   getArtistImages,
   getArtistAlbums,
   getArtistSpotify,
+  getRecordShops,
 } from "./api";
 import { findTrackUri } from "../helpers/spotifyPlaylist";
 import { clearAccessToken } from "../helpers/spotifyAuth";
@@ -304,3 +305,13 @@ export const useArtistData = (artistName) => {
     retry: 2,
   });
 };
+
+// Lojas de discos do Overture (D1): muda uma vez por mês, então um dia de cache.
+export const useRecordShops = (lat, long) =>
+  useQuery({
+    queryKey: ["record-shops", lat, long],
+    queryFn: () => getRecordShops(lat, long),
+    enabled: lat != null && long != null,
+    staleTime: 24 * 60 * 60 * 1000,
+    retry: false,
+  });
