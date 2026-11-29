@@ -57,7 +57,8 @@ function VenueTile({ venue, ticketmaster }) {
   );
 }
 
-function VenueCarousel({ venues, events, city, loading }) {
+// Shared by Nearby Venues and Keep Listening: pages of 3 (6 on desktop) square tiles.
+function TileCarousel({ label, title, items, loading, empty, prevLabel, nextLabel, renderTile }) {
   const t = useT();
   const [desktop, setDesktop] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   const [page, setPage] = useState(0);
@@ -71,8 +72,8 @@ function VenueCarousel({ venues, events, city, loading }) {
     return () => media.removeEventListener("change", update);
   }, []);
   const limit = desktop ? 6 : 3;
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(venues.length / limit) - 1));
-  const visible = venues.slice(currentPage * limit, (currentPage + 1) * limit);
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(items.length / limit) - 1));
+  const visible = items.slice(currentPage * limit, (currentPage + 1) * limit);
   const carouselRef = useRef(null);
   const tilesRef = useRef(null);
   useEffect(() => {
@@ -87,15 +88,11 @@ function VenueCarousel({ venues, events, city, loading }) {
     const observer = new ResizeObserver(measure);
     observer.observe(tiles);
     return () => observer.disconnect();
-  }, [limit, venues.length]);
+  }, [limit, items.length]);
   return (
-    <section aria-label={`Venues in ${city}`} className="w-full min-w-0 bg-white px-4 space-y-2">
-      <CardTitle>
-        <Link to="/venues" className="hover:text-red-800">
-          {t("Nearby Venues")}
-        </Link>
-      </CardTitle>
-      {!venues.length && loading ? (
+    <section aria-label={label} className="w-full min-w-0 bg-white px-4 space-y-2">
+      <CardTitle>{title}</CardTitle>
+      {!items.length && loading ? (
         <ul role="status" className="flex justify-center gap-3 py-1">
           <li className="sr-only">{t("Loading…")}</li>
           {[0, 1, 2, 3].map((i) => (
@@ -106,15 +103,15 @@ function VenueCarousel({ venues, events, city, loading }) {
             />
           ))}
         </ul>
-      ) : !venues.length ? (
+      ) : !items.length ? (
         <p className="py-4 text-center text-sm text-zinc-500" role="status">
-          {t("No nearby venues.")}
+          {empty}
         </p>
       ) : (
         <div ref={carouselRef} className="flex items-start gap-4" aria-roledescription="carousel">
           <button
             type="button"
-            aria-label={t("Previous venues")}
+            aria-label={prevLabel}
             disabled={currentPage === 0}
             onClick={() => setPage(currentPage - 1)}
             style={{ marginTop: "calc((var(--venue-photo-size, 84px) - 84px) / 2)" }}
@@ -123,28 +120,12 @@ function VenueCarousel({ venues, events, city, loading }) {
             {"{"}
           </button>
           <ul ref={tilesRef} className="flex min-w-0 flex-1 justify-center gap-3">
-            {visible.map((venue) => {
-              const matches = events
-                .flatMap((event) => event._embedded?.venues || [])
-                .filter(
-                  (item) =>
-                    normalize(item.name) === normalize(venue.name) &&
-                    normalize(item.city?.name) === normalize(city),
-                );
-              const ids = new Set(matches.map((item) => item.id));
-              return (
-                <VenueTile
-                  key={venue.id}
-                  venue={venue}
-                  ticketmaster={ids.size === 1 ? matches[0] : undefined}
-                />
-              );
-            })}
+            {visible.map(renderTile)}
           </ul>
           <button
             type="button"
-            aria-label={t("Next venues")}
-            disabled={(currentPage + 1) * limit >= venues.length}
+            aria-label={nextLabel}
+            disabled={(currentPage + 1) * limit >= items.length}
             onClick={() => setPage(currentPage + 1)}
             style={{ marginTop: "calc((var(--venue-photo-size, 84px) - 84px) / 2)" }}
             className="flex h-[84px] w-6 shrink-0 items-center justify-center text-[5.25rem] font-light leading-none text-red-600 disabled:text-zinc-300"
@@ -157,53 +138,47 @@ function VenueCarousel({ venues, events, city, loading }) {
   );
 }
 
-// Lojas de discos da cidade (Overture, server/overture.js:recordShops). Sem lista, sem card.
+// Lojas de discos da cidade (Overture, server/overture.js:recordShops), no mesmo carrossel das
+// venues. O tile leva ao site da loja; sem site, ao Google Maps. Sem loja, sem card.
+function ShopTile({ shop }) {
+  const href =
+    shop.website ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      [shop.name, shop.address].filter(Boolean).join(", "),
+    )}`;
+  return (
+    <li className="w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-3.75rem)/6)] min-w-0">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group block space-y-1 text-center"
+      >
+        <div className="aspect-square w-full rounded-md bg-zinc-100 flex items-center justify-center text-zinc-400 transition-opacity group-hover:opacity-80">
+          <Icon icon={faCompactDisc} className="text-3xl" />
+        </div>
+        <span className="block line-clamp-2 text-balance text-sm group-hover:text-red-800">
+          {shop.name}
+        </span>
+        <span className="block text-sm text-zinc-500">{shop.km} km</span>
+      </a>
+    </li>
+  );
+}
+
 function RecordShops({ city, lat, long }) {
   const t = useT();
   const shops = useRecordShops(lat, long).data?.shops || [];
   if (!shops.length) return null;
   return (
-    <section
-      aria-label={t("Record shops near {city}", { city })}
-      className="w-full min-w-0 bg-white px-4 pb-4 space-y-2"
-    >
-      <CardTitle>{t("Keep Listening")}</CardTitle>
-      <p className="text-center text-sm text-zinc-500">{t("Record shops near {city}", { city })}</p>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
-        {shops.slice(0, 6).map((shop) => (
-          <li key={shop.id} className="min-w-0 flex items-start gap-3">
-            <Icon icon={faCompactDisc} className="mt-1 w-4 shrink-0 text-red-600" />
-            <div className="min-w-0">
-              {shop.website ? (
-                <a
-                  href={shop.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold hover:text-red-800"
-                >
-                  {shop.name}
-                </a>
-              ) : (
-                <span className="font-semibold">{shop.name}</span>
-              )}
-              <p className="text-sm text-zinc-500 truncate">
-                {[`${shop.km} km`, shop.address].filter(Boolean).join(" · ")}
-              </p>
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  [shop.name, shop.address].filter(Boolean).join(", "),
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-red-600 hover:text-red-800"
-              >
-                {t("Directions")}
-              </a>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <TileCarousel
+      label={t("Record shops near {city}", { city })}
+      title={t("Keep Listening")}
+      items={shops}
+      prevLabel={t("Previous record shops")}
+      nextLabel={t("Next record shops")}
+      renderTile={(shop) => <ShopTile key={shop.id} shop={shop} />}
+    />
   );
 }
 
@@ -263,14 +238,38 @@ export default function HomeDiscovery({ location }) {
           </section>
         ))}
       </div>
-      <VenueCarousel
+      <TileCarousel
         key={`${city}-${countryCode}-${lat}-${long}`}
-        venues={venues}
-        events={events}
-        city={city}
+        label={`Venues in ${city}`}
+        title={
+          <Link to="/venues" className="hover:text-red-800">
+            {t("Nearby Venues")}
+          </Link>
+        }
+        items={venues}
         loading={setlists.isLoading}
+        empty={t("No nearby venues.")}
+        prevLabel={t("Previous venues")}
+        nextLabel={t("Next venues")}
+        renderTile={(venue) => {
+          const matches = events
+            .flatMap((event) => event._embedded?.venues || [])
+            .filter(
+              (item) =>
+                normalize(item.name) === normalize(venue.name) &&
+                normalize(item.city?.name) === normalize(city),
+            );
+          const ids = new Set(matches.map((item) => item.id));
+          return (
+            <VenueTile
+              key={venue.id}
+              venue={venue}
+              ticketmaster={ids.size === 1 ? matches[0] : undefined}
+            />
+          );
+        }}
       />
-      <RecordShops city={city} lat={lat} long={long} />
+      <RecordShops key={`shops-${lat}-${long}`} city={city} lat={lat} long={long} />
       {exploreEvents.length > 0 && (
         <section
           aria-label={t("Explore Events")}

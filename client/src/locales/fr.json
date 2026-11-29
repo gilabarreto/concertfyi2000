@@ -234,9 +234,10 @@
   "doors {time}": "portes {time}",
   "Search on Genius": "Chercher sur Genius",
   "Record shops near {city}": "Disquaires près de {city}",
-  "Directions": "Itinéraire",
   "Buy {album}": "Acheter {album}",
   "Check availability": "Voir la disponibilité",
   "Record shops": "Disquaires",
-  "Find nearby": "Trouver à proximité"
+  "Find nearby": "Trouver à proximité",
+  "Previous record shops": "Disquaires précédents",
+  "Next record shops": "Disquaires suivants"
 }
