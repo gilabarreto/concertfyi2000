@@ -18,7 +18,7 @@ import { useT } from "../../i18n";
 // mirror the click into the URL, so the Next Concert card above stays in sync.
 // columns splits the rows into two independent stacks from lg up (Home's Explore Events), so
 // an opened row only pushes its own column down instead of leaving a blank beside it; and
-// wrap breaks a long name onto more lines, under itself, instead of cutting it with "…".
+// wrap cuts a long name with "…" while the row is closed and shows it whole once it opens.
 export default function ConcertList({
   title,
   empty,
@@ -105,7 +105,9 @@ export default function ConcertList({
                       <span className="mx-2 text-zinc-500 shrink-0" aria-hidden="true">
                         ·
                       </span>
-                      <span className="min-w-0 break-words text-zinc-500">
+                      <span
+                        className={`min-w-0 text-zinc-500 ${open ? "break-words" : "truncate"}`}
+                      >
                         {locationOf(concert)}
                       </span>
                     </span>

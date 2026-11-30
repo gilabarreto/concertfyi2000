@@ -255,7 +255,6 @@ export default function HomeDiscovery({ location }) {
             columns
             items={exploreEvents}
             locationOf={artistOf}
-            secondaryTextOf={(event) => event._embedded?.venues?.[0]?.name}
             wrap
             iconTitle={t("Get tickets")}
             expand={(event) => <ExploreEvent event={event} />}
