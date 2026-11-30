@@ -8,7 +8,8 @@ const mapsOptions = { googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_KEY };
 // share a shape, so each caller pulls its own pair out and this stays pure display.
 // Maps Embed and not the JS map: one pin needs no interaction, and Embed is free with no
 // cap, while every JS map load spends the 10,000-a-month free tier shared with TourMap.
-export default function Map({ latitude, longitude }) {
+// `zoom` is Google's: 12 frames a city around a venue, a shop wants its street (15).
+export default function Map({ latitude, longitude, zoom = 12 }) {
   const t = useT();
   const lat = parseFloat(latitude);
   const lng = parseFloat(longitude);
@@ -17,7 +18,7 @@ export default function Map({ latitude, longitude }) {
   // Sem chave do Google (dev sem .env, chave revogada), o embed do OpenStreetMap: sem chave
   // nem SDK, com a atribuição dentro do próprio iframe. Caixa de ~0,1° ≈ o zoom 12 do Google.
   const src = mapsOptions.googleMapsApiKey
-    ? `https://www.google.com/maps/embed/v1/place?key=${mapsOptions.googleMapsApiKey}&q=${lat},${lng}&zoom=12`
+    ? `https://www.google.com/maps/embed/v1/place?key=${mapsOptions.googleMapsApiKey}&q=${lat},${lng}&zoom=${zoom}`
     : `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.1},${lat - 0.06},${lng + 0.1},${lat + 0.06}&layer=mapnik&marker=${lat},${lng}`;
   return (
     <iframe
