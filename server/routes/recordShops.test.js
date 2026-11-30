@@ -51,7 +51,12 @@ const names = (result) => result.body.shops.map((shop) => shop.name);
 const sites = {
   "http://slothrecords.com/": { state: "ok", text: "Sloth Records | Independent Record Store" },
   "https://heritageposters.com/": { state: "ok", text: "Posters, vinyl and music" },
-  "https://stereotype.example/": { state: "ok", text: "Stereotype Music" },
+  "https://stereotype.example/": { state: "ok", text: "Stereotype Music | Used vinyl" },
+  "https://blockbuster.example/": {
+    state: "ok",
+    text: "Blockbuster Video Stores & On Demand Movies",
+  },
+  "https://wholenote.example/": { state: "ok", text: "Slot gacor link alternatif" },
   "https://saksmusic.ca/": { state: "ok", text: "Saks Music | Music Lessons and Music Store" },
   "https://recordland.example/": { state: "parked" },
   "https://hmv.example/": { state: "dead" },
@@ -78,6 +83,13 @@ test("a shop shows only with a working record-shop site", async () => {
       lat: 51.04,
       lon: -114.081,
       website: "https://www.facebook.com/vinylfan",
+    },
+    {
+      id: "v",
+      name: "Video Disc",
+      lat: 51.04,
+      lon: -114.08,
+      website: "https://blockbuster.example",
     },
   ]);
   const { list } = createRecordShopsHandler({
@@ -141,6 +153,28 @@ test("a dead or parked site is replaced from OSM, then Google, and cached", asyn
   const made = calls.length;
   await call(list, db);
   assert.equal(calls.length, made); // tudo do cache
+});
+
+test("a site that no longer talks about records is looked up again", async () => {
+  const db = d1([
+    {
+      id: "w",
+      name: "Heritage Posters",
+      lat: 51.043,
+      lon: -114.092,
+      website: "https://wholenote.example",
+    },
+  ]);
+  const { list } = createRecordShopsHandler({
+    siteCheck,
+    pause: async () => {},
+    apiKey: undefined,
+    fetchJson: async () => [
+      { name: "Heritage Posters", extratags: { website: "https://heritageposters.com" } },
+    ],
+  });
+  const found = await call(list, db);
+  assert.equal(found.body.shops[0].website, "https://heritageposters.com/");
 });
 
 test("at most two new lookups per visit; the rest wait for the next one", async () => {

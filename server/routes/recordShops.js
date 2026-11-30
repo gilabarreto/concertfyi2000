@@ -12,15 +12,25 @@ const { createSiteAbout, createSiteCheck } = require("../venueSite");
 // (Nominatim pede 1 req/s; Google tem teto diário), então uma cidade nova se completa em visitas.
 const TTL = 30 * 24 * 60 * 60;
 const MISS_TTL = 7 * 24 * 60 * 60;
-const KEY = "shop-check:"; // trocou o formato do veredito: troque o prefixo
+const KEY = "shop-check2:"; // trocou o veredito ou a regra: troque o prefixo
 
-// Loja de instrumento, escola ou locadora se apresenta assim no título do site; loja de disco
-// fala de disco. Só sai quem fala do primeiro e não do segundo (Sak's: "Music Lessons and Music
-// Store"; Sloth: "Independent Record Store"). ponytail: palavras medidas em 30 sites de Calgary.
+// O título e a descrição do site têm que falar de disco: domínio vencido revendido (cassino,
+// notícia, loja de outra coisa) e locadora não falam. Loja de instrumento fala de disco às vezes
+// ("Music Store"), então quem fala de aula/instrumento só fica se falar de disco de fato (Sak's:
+// "Music Lessons and Music Store" sai; Sloth: "Independent Record Store" fica). Site sem título
+// não dá para julgar: vale. ponytail: palavras medidas em ~200 sites de EUA e Canadá (2026-11-30).
 const NOT_RECORDS_SITE =
   /\b(lessons?|instruments?|guitars?|violins?|pianos?|drums?|repairs?|luthier|band ?instruments|music school|goalie)\b/i;
-const RECORDS_SITE = /\b(records?|vinyl|lps?|cds?|albums?|turntables?|record store|disquaire)\b/i;
-const sellsRecords = (text) => !NOT_RECORDS_SITE.test(text) || RECORDS_SITE.test(text);
+const RECORDS_SITE =
+  /\b(records?|vinyles?|vinyls?|lps?|cds?|albums?|cassettes?|turntables?|disquaires?|disques?)\b/i;
+const MUSIC_SHOP = /\bmusic (store|shop)s?\b/i;
+// true: loja de disco; false: loja de outra coisa (instrumento); null: não fala de disco.
+const sellsRecords = (text) => {
+  if (!text) return true;
+  if (RECORDS_SITE.test(text)) return true;
+  if (NOT_RECORDS_SITE.test(text)) return false;
+  return MUSIC_SHOP.test(text) ? true : null;
+};
 const NEW_PER_REQUEST = 2;
 // Sites lidos por visita (2 chamadas cada: robots.txt e página). O Worker grátis faz no máximo
 // 50 chamadas externas por requisição: 8 sites + 2 buscas e a conferência delas ficam em ~25.
@@ -51,7 +61,10 @@ function createRecordShopsHandler({
     if (SOCIAL.test(new globalThis.URL(website).hostname)) return website;
     const result = await siteCheck(website);
     const working = result.url || website;
-    if (result.state === "ok") return sellsRecords(result.text) ? working : false;
+    if (result.state === "ok") {
+      const sells = sellsRecords(result.text);
+      return sells ? working : sells; // null: o domínio pode ser de outro hoje, procura o site
+    }
     return result.state === "unknown" ? working : null;
   }
   // Conta uma busca no Google hoje e diz se ainda cabe. No D1, um contador por dia na tabela store.
