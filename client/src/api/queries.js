@@ -312,6 +312,9 @@ export const useRecordShops = (lat, long) =>
   useQuery({
     queryKey: ["record-shops", lat, long],
     queryFn: () => getRecordShops(lat, long),
+    // Só loja com site (é para lá que tudo leva). O servidor já filtra, mas uma resposta velha
+    // no cache do navegador (antes de d37ff19 vinha loja sem site) derrubava a Home.
+    select: (data) => ({ shops: (data?.shops || []).filter((shop) => shop?.website) }),
     enabled: lat != null && long != null,
     staleTime: 24 * 60 * 60 * 1000,
     retry: false,
