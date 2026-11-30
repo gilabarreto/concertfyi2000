@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `0ffbe65` (loja abre janela com About/endereço/telefone/site na Home; lista "Choose your favorite record store" no disco do artista).
+Último commit relevante: `91b9399` (lojas: site conferido antes de listar, `4aecf7c`; mapa da loja pelo nome+endereço).
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
