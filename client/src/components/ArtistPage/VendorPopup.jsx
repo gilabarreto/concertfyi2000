@@ -4,7 +4,8 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons/faXmark";
 
 import { useT } from "../../i18n";
 // `trigger` swaps the pill for another opener (a disco cover in Keep Listening).
-export default function VendorPopup({ icon, title, vendors, trigger }) {
+// `more` ({ label, items: [{ name, href }] }) lists what didn't fit in the row, collapsed.
+export default function VendorPopup({ icon, title, vendors, trigger, more }) {
   const t = useT();
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -83,6 +84,27 @@ export default function VendorPopup({ icon, title, vendors, trigger }) {
             </li>
           ))}
         </ul>
+        {more?.items.length > 0 && (
+          <details className="group mt-2 border-t border-zinc-200 pt-2">
+            <summary className="cursor-pointer list-none text-center text-sm text-red-600 hover:text-red-800 [&::-webkit-details-marker]:hidden">
+              {more.label}
+            </summary>
+            <ul className="mt-2 max-h-48 overflow-y-auto divide-y divide-zinc-100">
+              {more.items.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block px-2 py-2 text-sm hover:bg-zinc-100 hover:text-red-800"
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </dialog>
     </>
   );

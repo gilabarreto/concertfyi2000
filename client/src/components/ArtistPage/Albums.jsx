@@ -76,6 +76,10 @@ export default function Albums({ artistId, artist, className = "" }) {
               icon={faCompactDisc}
               title={t("Buy {album}", { album: album.title })}
               vendors={buyOptions(shops, artist, album, t)}
+              more={{
+                label: t("More record shops"),
+                items: shops.slice(3).map((shop) => ({ name: shop.name, href: shop.website })),
+              }}
               trigger={(open) => (
                 <button
                   type="button"
