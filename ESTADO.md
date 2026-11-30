@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `91b9399` (lojas: site conferido antes de listar, `4aecf7c`; mapa da loja pelo nome+endereço).
+Último commit relevante: `d592937` (site da loja precisa falar de disco; amostra de ~160 sites EUA/Canadá).
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
