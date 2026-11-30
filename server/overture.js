@@ -24,7 +24,8 @@ const TYPES = {
 // instrumento e locadora, então o que é claramente outra coisa sai pelo nome.
 const SHOP = "music_and_dvd_store";
 const NOT_RECORDS =
-  /guitar|violin|piano|drum|instrument|repair|luthier|music ?works|long ?(&|and) ?mcquade|sam ash|music go round|yamaha|st\.? john'?s music|school|lesson|academy|studio|productions|\baxe\b|video|blockbuster|dvd rental|consult|films|entertainment/i;
+  /guitar|violin|piano|drum|instrument|repair|luthier|music ?works|long ?(&|and) ?mcquade|sam ash|music go round|yamaha|st\.? john'?s music|school|lesson|academy|studio|productions|\baxe\b|video|blockbuster|dvd rental|\bhmv\b|consult|films|entertainment/i;
+// HMV fechou no Canadá e nos EUA (2017); o Overture ainda lista lojas que viraram Sunrise.
 // A categoria também traz escritório de selo e distribuidora: nome de loja de disco vem antes.
 const RECORDS = /record|vinyl|disc|rekkid|wax|groove|platter|\bcds?\b|hmv|sunrise|music|sound/i;
 
