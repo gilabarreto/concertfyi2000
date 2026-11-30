@@ -74,8 +74,9 @@ async function overtureVenue(db, { name, lat, long, radius }) {
 }
 
 // Só loja com site oficial (é para lá que o card leva), e uma por site ou nome: rede com
-// várias filiais (Sunrise, HMV) aparece uma vez, a mais perto.
-async function recordShops(db, { lat, long, radius = 25 }) {
+// várias filiais (Sunrise, HMV) aparece uma vez, a mais perto. `siteOf` procura o site da
+// loja que o Overture traz sem (routes/recordShops.js); sem ele, ela fica de fora.
+async function recordShops(db, { lat, long, radius = 25 }, siteOf = async () => null) {
   if (!db) return [];
   const km = (row) =>
     Math.hypot(row.lat - lat, (row.lon - long) * Math.cos((lat * Math.PI) / 180)) * 111;
@@ -87,15 +88,14 @@ async function recordShops(db, { lat, long, radius = 25 }) {
     }
   };
   const seen = new Set();
-  return (await nearbyRows(db, lat, long, radius))
-    .filter(
-      (row) =>
-        row.category === SHOP &&
-        !NOT_RECORDS.test(row.name) &&
-        /^https?:\/\//i.test(row.website || "") &&
-        host(row.website),
-    )
-    .sort((a, b) => RECORDS.test(b.name) - RECORDS.test(a.name) || km(a) - km(b))
+  const site = (url) => (/^https?:\/\//i.test(url || "") && host(url) ? url : null);
+  const rows = (await nearbyRows(db, lat, long, radius))
+    .filter((row) => row.category === SHOP && !NOT_RECORDS.test(row.name))
+    .sort((a, b) => RECORDS.test(b.name) - RECORDS.test(a.name) || km(a) - km(b));
+  // Em ordem e uma por vez: siteOf conta quantas buscas novas cabem nesta visita.
+  for (const row of rows) row.website = site(row.website) || site(await siteOf(row));
+  return rows
+    .filter((row) => row.website)
     .filter((row) => {
       const keys = [host(row.website), normalize(row.name)];
       if (keys.some((key) => seen.has(key))) return false;
