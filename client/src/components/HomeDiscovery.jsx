@@ -43,7 +43,7 @@ function VenueTile({ venue, ticketmaster }) {
           />
         ) : (
           <div
-            className="aspect-square w-full rounded-md bg-zinc-100 flex items-center justify-center text-zinc-400"
+            className="aspect-square w-full rounded-md bg-zinc-100 flex items-center justify-center text-red-600"
             aria-label={t("No photo available.")}
           >
             <Icon icon={faBuilding} className="text-3xl" />
@@ -154,13 +154,12 @@ function ShopTile({ shop }) {
         rel="noopener noreferrer"
         className="group block space-y-1 text-center"
       >
-        <div className="aspect-square w-full rounded-md bg-zinc-100 flex items-center justify-center text-zinc-400 transition-opacity group-hover:opacity-80">
+        <div className="aspect-square w-full rounded-md bg-zinc-100 flex items-center justify-center text-red-600 transition-opacity group-hover:opacity-80">
           <Icon icon={faCompactDisc} className="text-3xl" />
         </div>
         <span className="block line-clamp-2 text-balance text-sm group-hover:text-red-800">
           {shop.name}
         </span>
-        <span className="block text-sm text-zinc-500">{shop.km} km</span>
       </a>
     </li>
   );
@@ -269,7 +268,6 @@ export default function HomeDiscovery({ location }) {
           );
         }}
       />
-      <RecordShops key={`shops-${lat}-${long}`} city={city} lat={lat} long={long} />
       {exploreEvents.length > 0 && (
         <section
           aria-label={t("Explore Events")}
@@ -289,6 +287,7 @@ export default function HomeDiscovery({ location }) {
           />
         </section>
       )}
+      <RecordShops key={`shops-${lat}-${long}`} city={city} lat={lat} long={long} />
     </div>
   );
 }
