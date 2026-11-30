@@ -53,22 +53,17 @@ function App() {
                   className="fixed top-16 bottom-16 hidden min-[1044.44px]:flex pointer-events-none text-white"
                   style={{ [side]: 0, width: "calc((100% - 1012.44px) / 2)" }}
                 >
+                  {/* A chave da própria DM Sans (peso 300, o das setas dos carrosséis), num SVG
+                      para esticar até a altura da coluna. viewBox = contorno do glifo a 100px. */}
                   <svg
-                    viewBox="0 0 32 100"
+                    viewBox={side === "left" ? "8 -82 29 97" : "5 -82 29 97"}
                     className="m-4 flex-1 min-w-0 scale-[0.7]"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="5"
-                    strokeLinecap="round"
+                    fill="currentColor"
                     focusable="false"
                   >
-                    <path
-                      d={
-                        side === "left"
-                          ? "M 27 3 C 16 3 16 10 16 18 L 16 35 C 16 44 12 48 5 50 C 12 52 16 56 16 65 L 16 82 C 16 90 16 97 27 97"
-                          : "M 5 3 C 16 3 16 10 16 18 L 16 35 C 16 44 20 48 27 50 C 20 52 16 56 16 65 L 16 82 C 16 90 16 97 5 97"
-                      }
-                    />
+                    <text fontFamily="DM Sans" fontWeight="300" fontSize="100">
+                      {side === "left" ? "{" : "}"}
+                    </text>
                   </svg>
                 </div>
               ))}
