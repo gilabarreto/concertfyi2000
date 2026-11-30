@@ -147,4 +147,75 @@ function createSiteAbout({ fetchImpl = fetch } = {}) {
   };
 }
 
-module.exports = { createSiteAbout, descriptionFrom, looksLikeProse, robotsAllow, publicUrl };
+// Domínio de verdade (últimas duas partes): www.cdtrader.ca e cdtrader.ca são o mesmo site.
+// ponytail: erra em sufixo de dois níveis (.co.uk); só EUA e Canadá por enquanto.
+const baseDomain = (host) => host.toLowerCase().split(".").slice(-2).join(".");
+
+// Domínio vencido que virou página de estacionamento (recordlandcalgary.com → /lander).
+const PARKED =
+  /\/lander\b|domain (is|may be) for sale|buy this domain|parked (free|domain)|sedoparking|parkingcrew|bodis\.com|afternic|hugedomains|dan\.com/i;
+
+// O site ainda é da loja? Lê só a página dada, uma vez, com as regras do createSiteAbout.
+// "dead": não existe mais (DNS, 404/410); "moved": redireciona para outro domínio (outro dono);
+// "parked": domínio vencido; "ok" com o título e a descrição, para quem chama classificar;
+// "unknown": robots.txt barra ou o site bloqueia robô (403) — não dá para conferir, vale.
+// Lança em 5xx ou tempo esgotado: tenta de novo noutra visita.
+function createSiteCheck({ fetchImpl = fetch } = {}) {
+  const get = (url, timeout) =>
+    fetchImpl(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html,text/plain" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(timeout),
+    });
+  const reach = async (url, timeout) => {
+    try {
+      return await get(url, timeout);
+    } catch (error) {
+      if (error.name === "TimeoutError" || error.name === "AbortError") throw error;
+      return null; // DNS ou conexão recusada: o domínio não responde mais
+    }
+  };
+
+  async function check(url) {
+    const robots = await reach(`${url.origin}/robots.txt`, 4000);
+    if (!robots) return { state: "dead" };
+    if (robots.status >= 500) throw new Error(`robots.txt ${robots.status}`);
+    if (robots.ok && !robotsAllow((await robots.text()).slice(0, 64 * 1024), url.pathname))
+      return { state: "unknown" };
+    const page = await reach(url.href, 6000);
+    if (!page) return { state: "dead" };
+    if (page.status >= 500) throw new Error(`site ${page.status}`);
+    if (page.status === 404 || page.status === 410) return { state: "dead" };
+    if (!page.ok) return { state: "unknown" };
+    const final = publicUrl(page.url || url.href);
+    if (final && baseDomain(final.hostname) !== baseDomain(url.hostname)) return { state: "moved" };
+    const html = (await page.text()).slice(0, MAX_HTML);
+    if (PARKED.test(html) || (html.length < 600 && /location(\.href)?\s*=/.test(html)))
+      return { state: "parked" };
+    const title = decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "");
+    return { state: "ok", text: `${title} ${descriptionFrom(html)}`.trim() };
+  }
+
+  return async function siteCheck(website) {
+    const url = publicUrl(website);
+    if (!url) return { state: "dead" };
+    const result = await check(url);
+    // Certificado errado (Heritage Posters & Music) não é site morto: em http ele abre.
+    // `url` diz qual endereço funcionou, para o link levar a ele.
+    if (result.state === "dead" && url.protocol === "https:") {
+      const plain = new URL(url.href.replace(/^https:/, "http:"));
+      const retry = await check(plain);
+      if (retry.state !== "dead") return { ...retry, url: plain.href };
+    }
+    return result;
+  };
+}
+
+module.exports = {
+  createSiteAbout,
+  createSiteCheck,
+  descriptionFrom,
+  looksLikeProse,
+  robotsAllow,
+  publicUrl,
+};

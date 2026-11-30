@@ -1,15 +1,30 @@
 const { request } = require("../http");
 const { createStore } = require("../store");
-const { recordShops } = require("../overture");
+const { recordShops, SOCIAL } = require("../overture");
 const { nearby, normalize } = require("../venueIdentity");
-const { createSiteAbout } = require("../venueSite");
+const { createSiteAbout, createSiteCheck } = require("../venueSite");
 
-// Lojas de discos perto da cidade da Home: Overture Maps do D1. Loja que o Overture traz sem
-// site é procurada no OpenStreetMap (Nominatim) e, se não estiver lá, no Google, e o achado
-// fica 30 dias no D1. Poucas por visita (Nominatim pede 1 req/s; Google tem teto diário), então
-// a lista de uma cidade nova se completa ao longo das visitas.
+// Lojas de discos perto da cidade da Home: Overture Maps do D1, cada uma conferida antes de
+// aparecer. O site do Overture é lido uma vez (venueSite.js:createSiteCheck): morto, vendido,
+// estacionado ou de loja de instrumento, não vale. Sem site que valha, procura no OpenStreetMap
+// (Nominatim) e depois no Google, e confere o achado do mesmo jeito. O veredito fica 30 dias no
+// D1 (7 quando não achou nada). Ler os sites é em paralelo; as buscas são poucas por visita
+// (Nominatim pede 1 req/s; Google tem teto diário), então uma cidade nova se completa em visitas.
 const TTL = 30 * 24 * 60 * 60;
+const MISS_TTL = 7 * 24 * 60 * 60;
+const KEY = "shop-check:"; // trocou o formato do veredito: troque o prefixo
+
+// Loja de instrumento, escola ou locadora se apresenta assim no título do site; loja de disco
+// fala de disco. Só sai quem fala do primeiro e não do segundo (Sak's: "Music Lessons and Music
+// Store"; Sloth: "Independent Record Store"). ponytail: palavras medidas em 30 sites de Calgary.
+const NOT_RECORDS_SITE =
+  /\b(lessons?|instruments?|guitars?|violins?|pianos?|drums?|repairs?|luthier|band ?instruments|music school|goalie)\b/i;
+const RECORDS_SITE = /\b(records?|vinyl|lps?|cds?|albums?|turntables?|record store|disquaire)\b/i;
+const sellsRecords = (text) => !NOT_RECORDS_SITE.test(text) || RECORDS_SITE.test(text);
 const NEW_PER_REQUEST = 2;
+// Sites lidos por visita (2 chamadas cada: robots.txt e página). O Worker grátis faz no máximo
+// 50 chamadas externas por requisição: 8 sites + 2 buscas e a conferência delas ficam em ~25.
+const SITES_PER_REQUEST = 8;
 // Text Search com websiteUri é SKU Enterprise: 1.000 grátis por mês. 30/dia fica abaixo.
 const GOOGLE_PER_DAY = 30;
 const UA = { "User-Agent": "ConcertFYI/1.0 (https://concertfyi.com)" };
@@ -28,7 +43,17 @@ function createRecordShopsHandler({
   memoryCounts = new Map(),
   pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   siteAbout = createSiteAbout(),
+  siteCheck = createSiteCheck(),
 } = {}) {
+  // Site que vale para a loja, ou null. Rede social não se lê (pede login): vale como está.
+  async function usable(website) {
+    if (!website) return null;
+    if (SOCIAL.test(new globalThis.URL(website).hostname)) return website;
+    const result = await siteCheck(website);
+    const working = result.url || website;
+    if (result.state === "ok") return sellsRecords(result.text) ? working : false;
+    return result.state === "unknown" ? working : null;
+  }
   // Conta uma busca no Google hoje e diz se ainda cabe. No D1, um contador por dia na tabela store.
   async function googleAllowed(db) {
     const key = `google-shop-sites:${new Date().toISOString().slice(0, 10)}`;
@@ -97,6 +122,55 @@ function createRecordShopsHandler({
     return hit?.websiteUri || null;
   }
 
+  // Confere cada loja (veredito no D1). `budget`: quantas buscas novas no OSM/Google cabem.
+  function checker(db, store, budget) {
+    let lookups = 0;
+    let reads = 0;
+    let pending = false;
+    let osmQueue = Promise.resolve();
+    let osmCalls = 0;
+    // Nominatim: uma por segundo, em fila, mesmo com as lojas conferidas em paralelo.
+    const osm = (shop) => {
+      const turn = osmQueue.then(async () => {
+        if (osmCalls++) await pause(1000);
+        return fromOsm(shop);
+      });
+      osmQueue = turn.catch(() => {});
+      return turn;
+    };
+    const siteOf = async (shop) => {
+      try {
+        const found = await store.cached(
+          `${KEY}${shop.id}`,
+          (result) => (result.website ? TTL : MISS_TTL),
+          async () => {
+            if (reads++ >= SITES_PER_REQUEST) throw new Error("later");
+            const own = await usable(shop.website);
+            // Site que fala de instrumento: não é loja de disco, não adianta procurar outro.
+            if (own !== null) return { website: own || null };
+            if (lookups >= budget) throw new Error("later");
+            lookups += 1;
+            const fromMap = await osm(shop);
+            if (fromMap && fromMap !== shop.website) {
+              const ok = await usable(fromMap);
+              if (ok !== null) return { website: ok || null };
+            }
+            if (!apiKey) return { website: null };
+            // Teto do dia: sem guardar o "não achado", para o Google tentar amanhã.
+            if (!(await googleAllowed(db))) throw new Error("later");
+            const ok = await usable(await fromGoogle(shop));
+            return { website: ok || null };
+          },
+        );
+        return found.website;
+      } catch {
+        pending = true; // sem orçamento, site fora do ar ou fonte fora: tenta noutra visita
+        return null;
+      }
+    };
+    return { siteOf, pending: () => pending };
+  }
+
   const coords = (query) => {
     const lat = Number(query.lat);
     const long = Number(query.long);
@@ -118,19 +192,9 @@ function createRecordShopsHandler({
     const id = String(req.query.id || "");
     if (!at || !id) return res.status(400).json({ error: "Missing or invalid shop" });
     const store = req.app?.locals?.store || memoryStore;
-    const cachedSite = async (shop) => {
-      try {
-        return (
-          await store.cached(`shop-site:${shop.id}`, TTL, async () => {
-            throw new Error("not looked up yet");
-          })
-        ).website;
-      } catch {
-        return null;
-      }
-    };
+    const { siteOf } = checker(req.app?.locals?.db, store, 0);
     try {
-      const shops = await recordShops(req.app?.locals?.db, { ...at, radius: 0.2 }, cachedSite);
+      const shops = await recordShops(req.app?.locals?.db, { ...at, radius: 0.2 }, siteOf);
       const shop = shops.find((item) => item.id === id);
       if (!shop) return res.status(404).json({ error: "Shop not found" });
       const text = await store.cached(`site-about:${shop.website}`, TTL, () =>
@@ -160,32 +224,11 @@ function createRecordShopsHandler({
       return res.status(400).json({ error: "Missing or invalid coordinates" });
     const db = req.app?.locals?.db;
     const store = req.app?.locals?.store || memoryStore;
-    let lookups = 0;
-    let pending = false;
-    let osmCalled = false;
-    const siteOf = async (shop) => {
-      try {
-        const found = await store.cached(`shop-site:${shop.id}`, TTL, async () => {
-          if (lookups >= NEW_PER_REQUEST) throw new Error("later");
-          lookups += 1;
-          if (osmCalled) await pause(1000);
-          osmCalled = true;
-          const osm = await fromOsm(shop);
-          if (osm || !apiKey) return { website: osm };
-          // Teto do dia: sem guardar o "não achado", para o Google tentar amanhã.
-          if (!(await googleAllowed(db))) throw new Error("later");
-          return { website: await fromGoogle(shop) };
-        });
-        return found.website;
-      } catch {
-        pending = true; // sem orçamento ou fonte fora: tenta numa próxima visita
-        return null;
-      }
-    };
+    const { siteOf, pending } = checker(db, store, NEW_PER_REQUEST);
     try {
       const shops = await recordShops(db, { lat, long }, siteOf);
       // Com buscas pendentes, a lista cresce na próxima visita: cache curto.
-      res.set("Cache-Control", `public, max-age=${pending ? 300 : 86400}`);
+      res.set("Cache-Control", `public, max-age=${pending() ? 300 : 86400}`);
       return res.json({ shops: shops.slice(0, 12) });
     } catch {
       return res.status(502).json({ error: "Record shops unavailable" });

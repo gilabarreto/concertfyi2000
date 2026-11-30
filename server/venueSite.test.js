@@ -2,6 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   createSiteAbout,
+  createSiteCheck,
   descriptionFrom,
   looksLikeProse,
   robotsAllow,
@@ -15,7 +16,9 @@ const fakeFetch =
   async (url, options) => {
     calls.push({ url, ua: options.headers["User-Agent"] });
     const [status, body, type = "text/html; charset=utf-8"] = routes[url] || [404, ""];
+    if (status === "down") throw new TypeError("fetch failed");
     return {
+      url: routes[url]?.[3] || url,
       status,
       ok: status < 400,
       headers: { get: () => type },
@@ -121,4 +124,51 @@ test("event listings and keyword lists are not an About (real Calgary sites)", (
     looksLikeProse("Victorian themed pub Ottawa,Canadian pub live music,gastropub menu Canada"),
     false,
   );
+});
+
+test("site check: dead, parked, moved or a live page with its title", async () => {
+  const check = createSiteCheck({
+    fetchImpl: fakeFetch({
+      "https://gone.example/robots.txt": ["down"],
+      "https://hmv.example/robots.txt": [404, ""],
+      "https://hmv.example/": [404, ""],
+      "https://parked.example/robots.txt": [200, ""],
+      "https://parked.example/": [
+        200,
+        '<html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>',
+      ],
+      "https://old.example/robots.txt": [200, ""],
+      "https://old.example/": [
+        200,
+        page("<title>Cards</title>"),
+        "text/html",
+        "https://cards.example/",
+      ],
+      "https://www.shop.example/robots.txt": [200, ""],
+      "https://www.shop.example/": [
+        200,
+        page(`<title>Sloth Records</title><meta name="description" content="${LONG}">`),
+        "text/html",
+        "https://shop.example/",
+      ],
+      "https://closed.example/robots.txt": [200, "User-agent: *\nDisallow: /"],
+      "https://badcert.example/robots.txt": ["down"],
+      "http://badcert.example/robots.txt": [200, ""],
+      "http://badcert.example/": [200, page("<title>Heritage Posters & Music</title>")],
+    }),
+  });
+  assert.equal((await check("https://gone.example/")).state, "dead");
+  assert.equal((await check("https://hmv.example/")).state, "dead");
+  assert.equal((await check("https://parked.example/")).state, "parked");
+  assert.equal((await check("https://old.example/")).state, "moved");
+  assert.deepEqual(await check("https://www.shop.example/"), {
+    state: "ok",
+    text: `Sloth Records ${LONG}`,
+  });
+  assert.equal((await check("https://closed.example/")).state, "unknown");
+  assert.deepEqual(await check("https://badcert.example/"), {
+    state: "ok",
+    text: "Heritage Posters & Music",
+    url: "http://badcert.example/",
+  });
 });
