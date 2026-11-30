@@ -73,20 +73,42 @@ async function overtureVenue(db, { name, lat, long, radius }) {
   };
 }
 
+// Só loja com site oficial (é para lá que o card leva), e uma por site ou nome: rede com
+// várias filiais (Sunrise, HMV) aparece uma vez, a mais perto.
 async function recordShops(db, { lat, long, radius = 25 }) {
   if (!db) return [];
   const km = (row) =>
     Math.hypot(row.lat - lat, (row.lon - long) * Math.cos((lat * Math.PI) / 180)) * 111;
+  const host = (url) => {
+    try {
+      return new globalThis.URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return null;
+    }
+  };
+  const seen = new Set();
   return (await nearbyRows(db, lat, long, radius))
-    .filter((row) => row.category === SHOP && !NOT_RECORDS.test(row.name))
+    .filter(
+      (row) =>
+        row.category === SHOP &&
+        !NOT_RECORDS.test(row.name) &&
+        /^https?:\/\//i.test(row.website || "") &&
+        host(row.website),
+    )
     .sort((a, b) => RECORDS.test(b.name) - RECORDS.test(a.name) || km(a) - km(b))
+    .filter((row) => {
+      const keys = [host(row.website), normalize(row.name)];
+      if (keys.some((key) => seen.has(key))) return false;
+      keys.forEach((key) => seen.add(key));
+      return true;
+    })
     .map((row) => ({
       id: row.id,
       name: row.name,
       lat: row.lat,
       long: row.lon,
       address: row.address,
-      website: /^https?:\/\//i.test(row.website || "") ? row.website : null,
+      website: `${new globalThis.URL(row.website).origin}/`,
       phone: row.phone,
       km: Math.round(km(row) * 10) / 10,
     }));

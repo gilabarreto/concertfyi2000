@@ -100,7 +100,14 @@ test("without a database it skips", async () => {
 });
 
 test("record shops: nearest first, instrument and video stores left out", async () => {
-  const shop = (id, name, lat, lon) => ({ id, name, category: "music_and_dvd_store", lat, lon });
+  const shop = (id, name, lat, lon, website = `https://${id}.example`) => ({
+    id,
+    name,
+    category: "music_and_dvd_store",
+    lat,
+    lon,
+    website,
+  });
   const db = d1([
     ...rows,
     shop("far", "Recordland", 51.03, -114.03),
@@ -108,11 +115,14 @@ test("record shops: nearest first, instrument and video stores left out", async 
     shop("g", "Guitarworks", 51.04, -114.07),
     shop("v", "Blockbuster Video", 51.04, -114.07),
     shop("away", "Shed Rekkids", 53.5, -113.5),
+    shop("nosite", "Vinyl Without A Site", 51.0382, -114.0716, null),
+    shop("chain1", "Sunrise Records", 51.04, -114.08, "https://www.sunriserecords.com/"),
+    shop("chain2", "Sunrise Records", 51.05, -114.09, "https://sunriserecords.com/"),
   ]);
   const shops = await recordShops(db, { lat: 51.0381, long: -114.0716 });
   assert.deepEqual(
     shops.map((s) => s.id),
-    ["near", "far"],
+    ["near", "chain1", "far"],
   );
   assert.equal(shops[0].long, -114.072);
   assert.equal(await recordShops(undefined, { lat: 51, long: -114 }).then((s) => s.length), 0);

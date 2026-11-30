@@ -139,13 +139,9 @@ function TileCarousel({ label, title, items, loading, empty, prevLabel, nextLabe
 }
 
 // Lojas de discos da cidade (Overture, server/overture.js:recordShops), no mesmo carrossel das
-// venues. O tile leva ao site da loja; sem site, ao Google Maps. Sem loja, sem card.
+// venues. O tile leva ao site oficial (o servidor só manda loja que tem). Sem loja, sem card.
 function ShopTile({ shop }) {
-  const href =
-    shop.website ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      [shop.name, shop.address].filter(Boolean).join(", "),
-    )}`;
+  const href = shop.website;
   return (
     <li className="w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-3.75rem)/6)] min-w-0">
       <a

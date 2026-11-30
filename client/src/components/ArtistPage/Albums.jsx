@@ -30,26 +30,15 @@ const host = (url) => {
 };
 
 // Nenhuma fonte diz se a loja tem o disco (o Discogs não acha vendedor por cidade, ver
-// SUGESTOES): o tile leva ao site da loja, como o "Check price" de ingressos e hotéis.
-// Sem site, ao Google Maps, que mostra telefone e horário.
-function buyOptions(shops, artist, album, city, t) {
-  const maps = (query) =>
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-  const local = shops.slice(0, 3).map((shop) => ({
-    name: shop.name,
-    domain: host(shop.website) || "maps.google.com",
-    href: shop.website || maps([shop.name, shop.address].filter(Boolean).join(", ")),
-    subtitle: t("Check availability"),
-  }));
-  if (!local.length && city)
-    local.push({
-      name: t("Record shops"),
-      domain: "maps.google.com",
-      href: maps(`record store ${city}`),
-      subtitle: t("Find nearby"),
-    });
+// SUGESTOES): o tile leva ao site oficial da loja, como o "Check price" de ingressos e hotéis.
+function buyOptions(shops, artist, album, t) {
   return [
-    ...local,
+    ...shops.slice(0, 3).map((shop) => ({
+      name: shop.name,
+      domain: host(shop.website),
+      href: shop.website,
+      subtitle: t("Check availability"),
+    })),
     {
       name: "Amazon",
       domain: "amazon.ca",
@@ -63,7 +52,7 @@ function buyOptions(shops, artist, album, city, t) {
 export default function Albums({ artistId, artist, className = "" }) {
   const t = useT();
   const { data } = useArtistAlbums(artistId);
-  const { city, lat, long } = useCurrentCity();
+  const { lat, long } = useCurrentCity();
   const shops = useRecordShops(lat, long).data?.shops || [];
   // Capa que o Cover Art Archive não tem: um disco cinza no lugar, em vez de um quadrado
   // quebrado — o álbum continua na lista, com o link.
@@ -86,7 +75,7 @@ export default function Albums({ artistId, artist, className = "" }) {
             <VendorPopup
               icon={faCompactDisc}
               title={t("Buy {album}", { album: album.title })}
-              vendors={buyOptions(shops, artist, album, city, t)}
+              vendors={buyOptions(shops, artist, album, t)}
               trigger={(open) => (
                 <button
                   type="button"
