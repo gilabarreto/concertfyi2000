@@ -13,7 +13,7 @@ Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedi
 
 ## Falta para terminar
 
-- Lojas de discos: depois de ~2026-12-01 o dono roda `cd server && npx wrangler d1 execute concertfyi --remote --file ../data/record-shops-2026-11-18.0.sql -y` (8.228 lojas, arquivo só nesta máquina).
+- Lojas de discos: `016.sql` (8.228 lojas) na fila da Release `overture-data`, carrega com o `015` em 2026-12-01; conferir o carrossel na Home depois.
 - Novos itens no SUGESTOES (2026-11-29): área do usuário (login Google: dono cria OAuth client),
   Discogs só com lista de contas à mão, Instagram (dono cria app na Meta).
 - Overture `2026-10-21.0` → `2026-11-18.0` carregando pela Action (fim ~2026-12-01). Conferir ~338.655
