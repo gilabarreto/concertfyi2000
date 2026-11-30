@@ -114,7 +114,14 @@ export default function RecordShopTile({ shop }) {
             </li>
           </ol>
           <div className="h-56 sm:h-auto sm:min-h-64 overflow-hidden rounded-md">
-            {open && <Map latitude={shop.lat} longitude={shop.long} zoom={15} />}
+            {open && (
+              <Map
+                latitude={shop.lat}
+                longitude={shop.long}
+                zoom={15}
+                query={[shop.name, shop.address].filter(Boolean).join(", ")}
+              />
+            )}
           </div>
         </div>
       </dialog>

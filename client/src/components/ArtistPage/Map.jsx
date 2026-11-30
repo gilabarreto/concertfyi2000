@@ -9,7 +9,9 @@ const mapsOptions = { googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_KEY };
 // Maps Embed and not the JS map: one pin needs no interaction, and Embed is free with no
 // cap, while every JS map load spends the 10,000-a-month free tier shared with TourMap.
 // `zoom` is Google's: 12 frames a city around a venue, a shop wants its street (15).
-export default function Map({ latitude, longitude, zoom = 12 }) {
+// `query` (name and address) pins the place itself instead of a bare coordinate, so the map
+// shows its card and "View larger map" opens it, not a dropped pin a few metres off.
+export default function Map({ latitude, longitude, zoom = 12, query }) {
   const t = useT();
   const lat = parseFloat(latitude);
   const lng = parseFloat(longitude);
@@ -18,7 +20,7 @@ export default function Map({ latitude, longitude, zoom = 12 }) {
   // Sem chave do Google (dev sem .env, chave revogada), o embed do OpenStreetMap: sem chave
   // nem SDK, com a atribuição dentro do próprio iframe. Caixa de ~0,1° ≈ o zoom 12 do Google.
   const src = mapsOptions.googleMapsApiKey
-    ? `https://www.google.com/maps/embed/v1/place?key=${mapsOptions.googleMapsApiKey}&q=${lat},${lng}&zoom=${zoom}`
+    ? `https://www.google.com/maps/embed/v1/place?key=${mapsOptions.googleMapsApiKey}&q=${query ? encodeURIComponent(query) : `${lat},${lng}`}&center=${lat},${lng}&zoom=${zoom}`
     : `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.1},${lat - 0.06},${lng + 0.1},${lat + 0.06}&layer=mapnik&marker=${lat},${lng}`;
   return (
     <iframe
