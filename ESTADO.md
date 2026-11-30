@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `f79fa05` (site de loja de discos achado no OSM/Google; Keep Listening na Home e popup do artista desde `e245ac4`).
+Último commit relevante: `0ffbe65` (loja abre janela com About/endereço/telefone/site na Home; lista "Choose your favorite record store" no disco do artista).
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
