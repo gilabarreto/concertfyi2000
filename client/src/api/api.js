@@ -63,5 +63,7 @@ export const getArtistImages = (mbid) => API("/audiodb/artist-images", { params:
 
 export const getArtistAlbums = (mbid) => API("/albums", { params: { mbid } });
 export const getArtistSpotify = (mbid) => API("/artist-spotify", { params: { mbid } });
+export const getRecordShopAbout = (id, lat, long) =>
+  API("/record-shop-about", { params: { id, lat, long } });
 export const getRecordShops = (lat, long) => API("/record-shops", { params: { lat, long } });
 export const getReverseGeocode = (lat, long) => API("/reverse-geocode", { params: { lat, long } });

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { faBuilding } from "@fortawesome/free-solid-svg-icons/faBuilding";
-import { faCompactDisc } from "@fortawesome/free-solid-svg-icons/faCompactDisc";
 import { useCitySetlists, useLocalEvents, useRecordShops } from "../api/queries";
 import { artistOf, getExploreEvents, getUpcomingConcertsByCity } from "../helpers/selectors";
 import CardTitle from "./ArtistPage/CardTitle";
@@ -12,6 +11,7 @@ import HotelOptions from "./ArtistPage/HotelOptions";
 import ConcertReminder from "./ArtistPage/ConcertReminder";
 import ViewConcertButton from "./ArtistPage/ViewConcertButton";
 import ExploreEvent from "./ExploreEvent";
+import RecordShopTile from "./RecordShopTile";
 import useIsSmallScreen from "../hooks/useScreenSize";
 
 import { useT } from "../i18n";
@@ -139,28 +139,7 @@ function TileCarousel({ label, title, items, loading, empty, prevLabel, nextLabe
 }
 
 // Lojas de discos da cidade (Overture, server/overture.js:recordShops), no mesmo carrossel das
-// venues. O tile leva ao site oficial (o servidor só manda loja que tem). Sem loja, sem card.
-function ShopTile({ shop }) {
-  const href = shop.website;
-  return (
-    <li className="w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-3.75rem)/6)] min-w-0">
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group block space-y-1 text-center"
-      >
-        <div className="aspect-square w-full rounded-md bg-zinc-100 flex items-center justify-center text-red-600 transition-opacity group-hover:opacity-80">
-          <Icon icon={faCompactDisc} className="text-3xl" />
-        </div>
-        <span className="block line-clamp-2 text-balance text-sm group-hover:text-red-800">
-          {shop.name}
-        </span>
-      </a>
-    </li>
-  );
-}
-
+// venues. O tile abre a loja numa janela (RecordShopTile). Sem loja, sem card.
 function RecordShops({ city, lat, long }) {
   const t = useT();
   const shops = useRecordShops(lat, long).data?.shops || [];
@@ -172,7 +151,7 @@ function RecordShops({ city, lat, long }) {
       items={shops}
       prevLabel={t("Previous record shops")}
       nextLabel={t("Next record shops")}
-      renderTile={(shop) => <ShopTile key={shop.id} shop={shop} />}
+      renderTile={(shop) => <RecordShopTile key={shop.id} shop={shop} />}
     />
   );
 }

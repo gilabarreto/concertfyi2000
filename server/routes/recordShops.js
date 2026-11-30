@@ -2,6 +2,7 @@ const { request } = require("../http");
 const { createStore } = require("../store");
 const { recordShops } = require("../overture");
 const { nearby, normalize } = require("../venueIdentity");
+const { createSiteAbout } = require("../venueSite");
 
 // Lojas de discos perto da cidade da Home: Overture Maps do D1. Loja que o Overture traz sem
 // site é procurada no OpenStreetMap (Nominatim) e, se não estiver lá, no Google, e o achado
@@ -26,6 +27,7 @@ function createRecordShopsHandler({
   memoryStore = createStore(),
   memoryCounts = new Map(),
   pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  siteAbout = createSiteAbout(),
 } = {}) {
   // Conta uma busca no Google hoje e diz se ainda cabe. No D1, um contador por dia na tabela store.
   async function googleAllowed(db) {
@@ -95,7 +97,56 @@ function createRecordShopsHandler({
     return hit?.websiteUri || null;
   }
 
-  return async (req, res) => {
+  const coords = (query) => {
+    const lat = Number(query.lat);
+    const long = Number(query.long);
+    return query.lat == null ||
+      query.long == null ||
+      !Number.isFinite(lat) ||
+      Math.abs(lat) > 90 ||
+      !Number.isFinite(long) ||
+      Math.abs(long) > 180
+      ? null
+      : { lat, long };
+  };
+
+  // About da loja, lido do site dela (venueSite.js, mesmas regras das venues) quando alguém abre
+  // a janela da loja. O site vem do nosso banco, achado pelo id na coordenada da loja, nunca da
+  // URL que o browser manda: o servidor não busca endereço escolhido por quem chama.
+  async function about(req, res) {
+    const at = coords(req.query);
+    const id = String(req.query.id || "");
+    if (!at || !id) return res.status(400).json({ error: "Missing or invalid shop" });
+    const store = req.app?.locals?.store || memoryStore;
+    const cachedSite = async (shop) => {
+      try {
+        return (
+          await store.cached(`shop-site:${shop.id}`, TTL, async () => {
+            throw new Error("not looked up yet");
+          })
+        ).website;
+      } catch {
+        return null;
+      }
+    };
+    try {
+      const shops = await recordShops(req.app?.locals?.db, { ...at, radius: 0.2 }, cachedSite);
+      const shop = shops.find((item) => item.id === id);
+      if (!shop) return res.status(404).json({ error: "Shop not found" });
+      const text = await store.cached(`site-about:${shop.website}`, TTL, () =>
+        siteAbout(shop.website),
+      );
+      res.set("Cache-Control", "public, max-age=86400");
+      return res.json({
+        about: text || null,
+        source: new URL(shop.website).hostname.replace(/^www\./, ""),
+      });
+    } catch {
+      return res.status(502).json({ error: "Shop details unavailable" });
+    }
+  }
+
+  const list = async (req, res) => {
     const lat = Number(req.query.lat);
     const long = Number(req.query.long);
     if (
@@ -140,7 +191,11 @@ function createRecordShopsHandler({
       return res.status(502).json({ error: "Record shops unavailable" });
     }
   };
+
+  return { list, about };
 }
 
-module.exports = createRecordShopsHandler();
+const handlers = createRecordShopsHandler();
+module.exports = handlers.list;
+module.exports.about = handlers.about;
 module.exports.createRecordShopsHandler = createRecordShopsHandler;

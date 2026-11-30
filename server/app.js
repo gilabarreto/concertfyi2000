@@ -69,5 +69,6 @@ app.get("/api/albums", require("./routes/albums"));
 app.get("/api/artist-spotify", require("./routes/artistSpotify"));
 app.get("/api/reverse-geocode", require("./routes/reverseGeocode"));
 app.get("/api/record-shops", require("./routes/recordShops"));
+app.get("/api/record-shop-about", require("./routes/recordShops").about);
 
 module.exports = app;

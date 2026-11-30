@@ -60,7 +60,7 @@ test("a shop without a site in Overture gets one from OSM, then from Google, cac
     { id: "c", name: "Stereotype Music YYC", lat: 51.03, lon: -114.04 },
   ]);
   const calls = [];
-  const handler = createRecordShopsHandler({
+  const { list: handler } = createRecordShopsHandler({
     apiKey: "k",
     pause: async () => {},
     fetchJson: async (url, options) => {
@@ -106,7 +106,7 @@ test("at most two new lookups per visit; the rest wait for the next one", async 
       lon: -114.07,
     })),
   );
-  const handler = createRecordShopsHandler({
+  const { list: handler } = createRecordShopsHandler({
     pause: async () => {},
     apiKey: undefined,
     fetchJson: async (url, options) => [
@@ -129,7 +129,7 @@ test("past the daily Google cap a miss is not remembered", async () => {
   const day = `google-shop-sites:${new Date().toISOString().slice(0, 10)}`;
   await db.prepare("INSERT INTO store VALUES (?, '30', 0)").bind(day).run();
   let google = 0;
-  const handler = createRecordShopsHandler({
+  const { list: handler } = createRecordShopsHandler({
     apiKey: "k",
     pause: async () => {},
     fetchJson: async (url) => {
@@ -145,6 +145,42 @@ test("past the daily Google cap a miss is not remembered", async () => {
 });
 
 test("rejects a bad coordinate", async () => {
-  const handler = createRecordShopsHandler();
+  const { list: handler } = createRecordShopsHandler();
   assert.equal((await call(handler, d1([]), { lat: "x", long: "1" })).status, 400);
+});
+
+test("About reads the shop's own site from our data, never a URL from the caller", async () => {
+  const db = d1([
+    {
+      id: "s",
+      name: "Sloth Records",
+      lat: 51.038,
+      lon: -114.079,
+      website: "http://slothrecords.com/x",
+    },
+  ]);
+  const read = [];
+  const { about } = createRecordShopsHandler({
+    siteAbout: async (website) => {
+      read.push(website);
+      return "Calgary's vinyl shop since 1995.";
+    },
+  });
+  const found = await call(about, db, {
+    id: "s",
+    lat: "51.038",
+    long: "-114.079",
+    website: "http://evil.example",
+  });
+  assert.deepEqual(found.body, {
+    about: "Calgary's vinyl shop since 1995.",
+    source: "slothrecords.com",
+  });
+  assert.deepEqual(read, ["http://slothrecords.com/"]);
+  assert.equal(
+    (await call(about, db, { id: "nope", lat: "51.038", long: "-114.079" })).status,
+    404,
+  );
+  assert.equal((await call(about, db, { lat: "51.038", long: "-114.079" })).status, 400);
+  assert.equal(read.length, 1);
 });

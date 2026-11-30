@@ -23,6 +23,7 @@ import {
   getArtistAlbums,
   getArtistSpotify,
   getRecordShops,
+  getRecordShopAbout,
 } from "./api";
 import { findTrackUri } from "../helpers/spotifyPlaylist";
 import { clearAccessToken } from "../helpers/spotifyAuth";
@@ -312,6 +313,16 @@ export const useRecordShops = (lat, long) =>
     queryKey: ["record-shops", lat, long],
     queryFn: () => getRecordShops(lat, long),
     enabled: lat != null && long != null,
+    staleTime: 24 * 60 * 60 * 1000,
+    retry: false,
+  });
+
+// About da loja, lido do site dela só quando a janela da loja abre.
+export const useRecordShopAbout = (shop, enabled) =>
+  useQuery({
+    queryKey: ["record-shop-about", shop?.id],
+    queryFn: () => getRecordShopAbout(shop.id, shop.lat, shop.long),
+    enabled: !!shop && enabled,
     staleTime: 24 * 60 * 60 * 1000,
     retry: false,
   });

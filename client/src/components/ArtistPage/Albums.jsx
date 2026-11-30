@@ -30,21 +30,21 @@ const host = (url) => {
 };
 
 // Nenhuma fonte diz se a loja tem o disco (o Discogs não acha vendedor por cidade, ver
-// SUGESTOES): o tile leva ao site oficial da loja, como o "Check price" de ingressos e hotéis.
-function buyOptions(shops, artist, album, t) {
+// SUGESTOES): cada loja leva ao site oficial dela; a Amazon fecha a lista.
+function buyList(shops, artist, album, t) {
   return [
-    ...shops.slice(0, 3).map((shop) => ({
+    ...shops.map((shop) => ({
       name: shop.name,
+      detail: shop.address,
       domain: host(shop.website),
       href: shop.website,
-      subtitle: t("Check availability"),
     })),
     {
       name: "Amazon",
+      detail: t("Check price"),
       domain: "amazon.ca",
       href: amazonSearchUrl(artist, album.title),
       rel: "sponsored noopener noreferrer",
-      subtitle: t("Check price"),
     },
   ];
 }
@@ -75,11 +75,8 @@ export default function Albums({ artistId, artist, className = "" }) {
             <VendorPopup
               icon={faCompactDisc}
               title={t("Buy {album}", { album: album.title })}
-              vendors={buyOptions(shops, artist, album, t)}
-              more={{
-                label: t("More record shops"),
-                items: shops.slice(3).map((shop) => ({ name: shop.name, href: shop.website })),
-              }}
+              intro={shops.length ? t("Choose your favorite record store") : undefined}
+              list={buyList(shops, artist, album, t)}
               trigger={(open) => (
                 <button
                   type="button"
