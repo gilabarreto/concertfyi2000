@@ -83,7 +83,7 @@ jobs:
             echo "já existe issue aberta"; exit 0
           fi
           gh issue create --title "$TITLE" \
-            --body "O proxy no Render não respondeu 400 em \`/api/ticketmaster/events\` sem parâmetro. [Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Com o proxy fora, o site abre e não carrega nada."
+            --body "A API (Worker api.concertfyi.com) não respondeu 400 em \`/api/ticketmaster/events\` sem parâmetro. [Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Com o proxy fora, o site abre e não carrega nada."
 
   vitals:
     name: Core Web Vitals

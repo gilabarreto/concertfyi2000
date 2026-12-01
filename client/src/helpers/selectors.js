@@ -45,7 +45,7 @@ export function dateLabel(date) {
 
 // Ticketmaster's localTime ("19:30:00") is the venue's own clock, so it's shown as is,
 // built from its parts like every date here. Null when the event has no set time.
-export function timeLabel(localTime) {
+function timeLabel(localTime) {
   const [hours, minutes] = (localTime || "").split(":").map(Number);
   if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
   const lang = getLanguage();
