@@ -237,6 +237,18 @@ export default function Setlist({ concert, setlist, ticketmaster, fallbackImage 
           <CardNotice>{t("No Setlist available. Check back later.")}</CardNotice>
         ) : (
           <>
+            <div className="mx-[12px] flex justify-center border-b border-zinc-300/50 bg-white px-2 py-3 sm:px-4">
+              <button
+                onClick={handleSpotifyPlaylist}
+                disabled={creatingPlaylist}
+                aria-busy={creatingPlaylist}
+                className={`w-full px-4 py-2 text-md font-semibold text-white bg-red-600 hover:bg-red-800 rounded flex items-center justify-center gap-2 transition-colors disabled:opacity-50 ${creatingPlaylist ? "animate-pulse motion-reduce:animate-none" : ""}`}
+                title={t("Create Spotify Playlist")}
+              >
+                <Icon icon={faSpotify} />
+                {creatingPlaylist ? t("Creating playlist…") : t("Create Spotify Playlist")}
+              </button>
+            </div>
             {/* Show-level note: t("May be incomplete"), "Opening act for AC/DC". */}
             {concert.info && (
               <p className="mx-[12px] border-b border-zinc-300/50 py-2 text-xs text-zinc-500">
@@ -306,19 +318,6 @@ export default function Setlist({ concert, setlist, ticketmaster, fallbackImage 
                 );
               })}
             </ol>
-
-            <div className="mx-[12px] flex justify-center bg-white px-2 py-3 sm:px-4">
-              <button
-                onClick={handleSpotifyPlaylist}
-                disabled={creatingPlaylist}
-                aria-busy={creatingPlaylist}
-                className={`w-full px-4 py-2 text-md font-semibold text-white bg-red-600 hover:bg-red-800 rounded flex items-center justify-center gap-2 transition-colors disabled:opacity-50 ${creatingPlaylist ? "animate-pulse motion-reduce:animate-none" : ""}`}
-                title={t("Create Spotify Playlist")}
-              >
-                <Icon icon={faSpotify} />
-                {creatingPlaylist ? t("Creating playlist…") : t("Create Spotify Playlist")}
-              </button>
-            </div>
 
             {/* O space-y-2 do card vence o mt-4 da Pagination; o wrapper devolve o respiro. */}
             {paginated && (
