@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `e7eb3e7` (mbid errado da Ticketmaster: P.O.D., Trooper; homônimo pelo país, `d8b2ccf`).
+Último commit relevante: `777627c` (busca do setlist.fm falha no nome → mbid da Ticketmaster; Choir! Choir! Choir!).
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
@@ -13,7 +13,7 @@ Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedi
 
 ## Falta para terminar
 
-- Lojas de discos: `016.sql` (8.228 lojas) na fila da Release `overture-data`, carrega com o `015` em 2026-12-01; conferir o carrossel na Home depois.
+- Lojas de discos em produção desde 2026-12-01 (Calgary: 6); "Music Centre" sai pelo nome (`b7406bf`).
 - Novos itens no SUGESTOES (2026-11-29): área do usuário (login Google: dono cria OAuth client),
   Discogs só com lista de contas à mão, Instagram (dono cria app na Meta).
 - Overture `2026-10-21.0` → `2026-11-18.0` carregando pela Action (fim ~2026-12-01). Conferir ~338.655
