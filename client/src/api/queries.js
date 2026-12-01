@@ -278,29 +278,44 @@ export const useTicketmasterSearch = (artistName) => {
   });
 };
 
+const bare = (name = "") => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+// As duas APIs se juntam pelo nome do artista e nenhuma delas é obrigatória: a página existe
+// só com o setlist, e existe só com o Ticketmaster. Por isso cada uma engole o próprio erro e
+// devolve vazio — nunca rejeita. A busca por nome do setlist.fm é aproximada e às vezes não
+// traz o artista ("Choir! Choir! Choir!" volta Choir Boy, Pub Choir…): aí vale o mbid que a
+// Ticketmaster dá para o mesmo nome. Usada também pelo ViewConcertButton (mesma queryKey).
+export async function fetchArtistData(artistName) {
+  const [setlistRes, ticketmasterRes] = await Promise.all([
+    getSetlist(artistName).catch((err) => {
+      console.error("Erro no setlist:", err);
+      return { setlist: [] };
+    }),
+    getTicketmaster(artistName).catch((err) => {
+      console.error("Erro no ticketmaster:", err);
+      return { _embedded: {} };
+    }),
+  ]);
+  const setlist = setlistRes?.setlist || [];
+  const ticketmaster = ticketmasterRes?._embedded || {};
+  const mbid = missedMbid(artistName, setlist, ticketmaster);
+  if (!mbid) return { setlist, ticketmaster };
+  const exact = (await getArtistSetlists(mbid).catch(() => null))?.setlist;
+  return { setlist: exact || setlist, ticketmaster };
+}
+
+// O mbid que a Ticketmaster dá ao nome buscado, quando a busca do setlist.fm não trouxe ninguém
+// com esse nome. Senão, undefined.
+export function missedMbid(artistName, setlist = [], ticketmaster = {}) {
+  if (setlist.some((show) => bare(show.artist?.name) === bare(artistName))) return undefined;
+  return ticketmaster.attractions?.find((a) => bare(a.name) === bare(artistName))?.externalLinks
+    ?.musicbrainz?.[0]?.id;
+}
+
 export const useArtistData = (artistName) => {
   return useQuery({
     queryKey: ["artist-data", artistName],
-    // As duas APIs se juntam pelo nome do artista e nenhuma delas é obrigatória: a página
-    // existe só com o setlist, e existe só com o Ticketmaster. Por isso cada uma engole o
-    // próprio erro e devolve vazio — o Promise.all aqui nunca rejeita.
-    queryFn: async () => {
-      const [setlistRes, ticketmasterRes] = await Promise.all([
-        getSetlist(artistName).catch((err) => {
-          console.error("Erro no setlist:", err);
-          return { setlist: [] };
-        }),
-        getTicketmaster(artistName).catch((err) => {
-          console.error("Erro no ticketmaster:", err);
-          return { _embedded: {} };
-        }),
-      ]);
-
-      return {
-        setlist: setlistRes?.setlist || [],
-        ticketmaster: ticketmasterRes?._embedded || {},
-      };
-    },
+    queryFn: () => fetchArtistData(artistName),
     enabled: !!artistName,
     staleTime: 10 * 60 * 1000,
     retry: 2,

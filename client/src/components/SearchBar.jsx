@@ -1,7 +1,12 @@
 import { useEffect, useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import useDebounce from "../hooks/useDebounce";
-import { useSetlistSearch, useTicketmasterSearch } from "../api/queries";
+import {
+  missedMbid,
+  useArtistSetlists,
+  useSetlistSearch,
+  useTicketmasterSearch,
+} from "../api/queries";
 import { AppContext } from "../context/AppContext";
 import Icon from "./Icon";
 import { faXmark } from "@fortawesome/free-solid-svg-icons/faXmark";
@@ -18,8 +23,14 @@ export default function SearchBar({ onClose }) {
 
   const setlistSearch = useSetlistSearch(term);
   const ticketmasterSearch = useTicketmasterSearch(term);
-  const setlistData = setlistSearch.data;
   const ticketmasterData = ticketmasterSearch.data;
+  // Nome que a busca do setlist.fm não acha ("Choir! Choir! Choir!"): pelo mbid da Ticketmaster.
+  const exact = useArtistSetlists(
+    setlistSearch.data &&
+      ticketmasterData &&
+      missedMbid(term, setlistSearch.data.setlist, ticketmasterData._embedded),
+  );
+  const setlistData = exact.data?.setlist?.length ? exact.data : setlistSearch.data;
   // Timeout ou API fora: sem isto a busca terminava calada, sem resultado nem aviso.
   const searchFailed = setlistSearch.isError || ticketmasterSearch.isError;
   const retry = () => {

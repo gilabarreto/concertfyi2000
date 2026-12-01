@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { faEye } from "@fortawesome/free-solid-svg-icons/faEye";
-import { getSetlist, getTicketmaster } from "../../api/api";
+import { fetchArtistData } from "../../api/queries";
 import { getArtistOverviewTarget, getConcertTarget } from "../../helpers/concertTarget";
 import { AppContext } from "../../context/AppContext";
 import Icon from "../Icon";
@@ -22,13 +22,7 @@ export default function ViewConcertButton({ event, artistName }) {
       const data = await queryClient.fetchQuery({
         queryKey: ["artist-data", artistName],
         staleTime: 10 * 60 * 1000,
-        queryFn: async () => {
-          const [shows, tm] = await Promise.all([
-            getSetlist(artistName).catch(() => ({ setlist: [] })),
-            getTicketmaster(artistName).catch(() => ({ _embedded: {} })),
-          ]);
-          return { setlist: shows.setlist || [], ticketmaster: tm._embedded || {} };
-        },
+        queryFn: () => fetchArtistData(artistName),
       });
       const attraction = event._embedded?.attractions?.find((artist) => artist.name === artistName);
       const target =
