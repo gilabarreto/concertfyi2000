@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `83582db`. Auditoria de artistas (`7c06a1b`): `scripts/artist-audit.mjs`, toda segunda no weekly-checks; BUG abre issue.
+Último commit relevante: `0841b43` (organização pelo graphify; grafo em `graphify-out/`, fora do git). Auditoria de artistas: `scripts/artist-audit.mjs`, weekly.
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
