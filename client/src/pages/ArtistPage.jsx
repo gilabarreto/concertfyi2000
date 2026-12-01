@@ -10,7 +10,7 @@ import Albums from "../components/ArtistPage/Albums";
 import UpcomingConcerts from "../components/ArtistPage/UpcomingConcerts";
 import PastConcerts from "../components/ArtistPage/PastConcerts";
 import { AppContext } from "../context/AppContext";
-import { getArtistAttraction } from "../helpers/selectors";
+import { fixTicketmasterMbid, getArtistAttraction } from "../helpers/selectors";
 import { getTourUpcomingConcerts } from "../helpers/tourStats";
 import { SEOHead } from "../components/SEOHead";
 
@@ -51,6 +51,14 @@ export default function ArtistPage() {
       return !current || list.some((s) => s.id === current.id) ? list : [current, ...list];
     });
   }, [artistSetlists, listFailed, urlConcert, concertId, setSetlist]);
+
+  // Mbid errado na Ticketmaster (selectors.js:fixTicketmasterMbid): corrigido no contexto,
+  // que é de onde todos os cards da página (e o mapa da turnê) leem.
+  useEffect(() => {
+    if (!concert) return;
+    const fixed = fixTicketmasterMbid(ticketmaster, concert.artist, setlist);
+    if (fixed !== ticketmaster) setTicketmaster(fixed);
+  }, [concert, ticketmaster, setlist, setTicketmaster]);
 
   useEffect(() => {
     const menu = menuRef.current;

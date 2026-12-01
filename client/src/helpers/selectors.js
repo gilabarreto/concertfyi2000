@@ -88,6 +88,43 @@ export function isArtist(attraction, artist) {
   return !!name && attraction?.name === name;
 }
 
+// A Ticketmaster às vezes cadastra o mbid errado: o Trooper canadense com o da banda romena,
+// o P.O.D. com o de outro "P.O.D.". O isArtist então descarta o artista certo (sem datas, sem
+// redes sociais). Nome igual e show num país onde o artista do setlist.fm já tocou: o mbid de
+// lá está errado, vale o nosso. Devolve o mesmo objeto quando não há o que trocar.
+// ponytail: homônimo de mesmo nome tocando no mesmo país passaria; nenhum visto até hoje.
+export function fixTicketmasterMbid(ticketmaster = {}, artist, shows = []) {
+  if (!artist?.mbid || !artist.name) return ticketmaster;
+  const mbid = artist.mbid.toLowerCase();
+  const countries = new Set(
+    shows
+      .filter((show) => show.artist?.mbid?.toLowerCase() === mbid)
+      .map((show) => show.venue?.city?.country?.code),
+  );
+  const wrong = new Set();
+  for (const event of ticketmaster.events || [])
+    if (countries.has(event._embedded?.venues?.[0]?.country?.countryCode))
+      for (const a of event._embedded?.attractions || [])
+        if (a.name === artist.name && !isArtist(a, artist)) wrong.add(a.id);
+  if (!wrong.size) return ticketmaster;
+  const fix = (a) =>
+    wrong.has(a.id)
+      ? { ...a, externalLinks: { ...a.externalLinks, musicbrainz: [{ id: artist.mbid }] } }
+      : a;
+  return {
+    ...ticketmaster,
+    attractions: ticketmaster.attractions?.map(fix),
+    events: ticketmaster.events?.map((event) =>
+      event._embedded?.attractions
+        ? {
+            ...event,
+            _embedded: { ...event._embedded, attractions: event._embedded.attractions.map(fix) },
+          }
+        : event,
+    ),
+  };
+}
+
 // Ticketmaster's dates.status.code. onsale/offsale only say whether tickets are sold right
 // now, so they get no label; cancelled is filtered out of every list before it gets here.
 export function eventStatusLabel(event, t) {

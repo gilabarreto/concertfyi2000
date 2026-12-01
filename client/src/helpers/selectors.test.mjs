@@ -11,6 +11,7 @@ import {
   getPastConcertsByArtist,
   getUpcomingConcertsByArtist,
   isArtist,
+  fixTicketmasterMbid,
   eventStatusLabel,
   getBestImage,
   getCarouselSlides,
@@ -438,4 +439,21 @@ test("getUpcomingConcertsByArtist: show cancelado sai; adiado e remarcado ficam 
   assert.strictEqual(eventStatusLabel(withStatus("rescheduled", 5), t), "Rescheduled");
   assert.strictEqual(eventStatusLabel(got[1], t), null);
   assert.strictEqual(eventStatusLabel(withStatus("offsale", 5), t), null);
+});
+
+test("fixTicketmasterMbid: nome igual num país onde o artista tocou vence o mbid errado", () => {
+  const pod = { id: "K1", name: "P.O.D.", externalLinks: { musicbrainz: [{ id: "wrong" }] } };
+  const event = (code) => ({
+    id: code,
+    _embedded: { attractions: [pod], venues: [{ country: { countryCode: code } }] },
+  });
+  const artist = { name: "P.O.D.", mbid: "right" };
+  const shows = [{ artist, venue: { city: { country: { code: "US" } } } }];
+  const tm = { attractions: [pod], events: [event("US")] };
+  const fixed = fixTicketmasterMbid(tm, artist, shows);
+  assert.ok(isArtist(fixed.attractions[0], artist));
+  assert.ok(isArtist(fixed.events[0]._embedded.attractions[0], artist));
+  assert.equal(fixTicketmasterMbid(fixed, artist, shows), fixed, "já certo: mesmo objeto");
+  const elsewhere = { attractions: [pod], events: [event("RO")] };
+  assert.equal(fixTicketmasterMbid(elsewhere, artist, shows), elsewhere, "outro país: homônimo");
 });
