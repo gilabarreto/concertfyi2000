@@ -97,11 +97,13 @@ test("getUpcomingConcertsByArtist: descarta o que já passou e mantém o show de
   assert.deepStrictEqual(got, [dayOffset(0), dayOffset(30)]);
 });
 
-test("getUpcomingConcertsByArtist: lista vazia quando o nome não bate exatamente", () => {
+test("getUpcomingConcertsByArtist: lista vazia quando o nome não bate", () => {
   const events = [upcoming("Radiohead", dayOffset(48))];
 
-  // O join é por string literal — é a costura frágil do app, não um fuzzy match.
-  assert.deepStrictEqual(getUpcomingConcertsByArtist(events, "radiohead"), []);
+  // O join é pelo nome, não um fuzzy match: caixa não conta ("Why?" na Ticketmaster, "WHY?"
+  // no setlist.fm), palavra a mais conta.
+  assert.equal(getUpcomingConcertsByArtist(events, "radiohead").length, 1);
+  assert.deepStrictEqual(getUpcomingConcertsByArtist(events, "Radiohead Tribute"), []);
   assert.deepStrictEqual(getUpcomingConcertsByArtist(undefined, "Radiohead"), []);
 });
 
@@ -469,10 +471,11 @@ test("artistKey: pontuação e 'and His Band' não separam o mesmo artista", () 
   );
 });
 
-test("sameArtistName: acento e apóstrofo tipográfico não separam; caixa separa", () => {
+test("sameArtistName: acento, apóstrofo tipográfico e caixa não separam", () => {
   assert.ok(sameArtistName("Helene Grimaud", "Hélène Grimaud"));
   assert.ok(
     sameArtistName("Jason Bonham's Led Zeppelin Evening", "Jason Bonham’s Led Zeppelin Evening"),
   );
-  assert.ok(!sameArtistName("radiohead", "Radiohead"));
+  assert.ok(sameArtistName("Why?", "WHY?"));
+  assert.ok(!sameArtistName("Why?", "Why"));
 });

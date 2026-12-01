@@ -92,9 +92,10 @@ export const artistKey = (name = "") =>
     .replace(/\s+(and|&)\s+(his|her|their)\s+band\b/, " band")
     .replace(/[^\p{L}\p{N}]/gu, "");
 
-// O nome exato, com três folgas que não são fuzzy: acento ("Helene"/"Hélène" Grimaud),
-// apóstrofo e aspas tipográficos ("Jason Bonham’s"/"Jason Bonham's") e "X and His Band" =
-// "X Band". Caixa e o resto contam — artistKey (acima) é para achar o artista na busca.
+// O nome exato, com quatro folgas que não são fuzzy: caixa ("Why?"/"WHY?"), acento
+// ("Helene"/"Hélène" Grimaud), apóstrofo e aspas tipográficos ("Jason Bonham’s"/"Jason
+// Bonham's") e "X and His Band" = "X Band". Pontuação, espaço e palavra a mais contam —
+// artistKey (acima), que ignora tudo isso, é para achar o artista na busca.
 const BAND = /\s+(and|&)\s+(his|her|their)\s+band$/i;
 const plain = (name) =>
   name
@@ -102,7 +103,8 @@ const plain = (name) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[‘’ʼ`´]/g, "'")
     .replace(/[“”]/g, '"')
-    .replace(BAND, " Band");
+    .replace(BAND, " Band")
+    .toLowerCase();
 export const sameArtistName = (a, b) => !!a && !!b && (a === b || plain(a) === plain(b));
 
 export function isArtist(attraction, artist) {
