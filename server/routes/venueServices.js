@@ -2,7 +2,7 @@ const { request, safeUrl } = require("../http");
 const { createStore } = require("../store");
 const { overtureVenue } = require("../overture");
 const { createSiteAbout } = require("../venueSite");
-// Prazos do banco (SPEC-venues.md): achado é checado de novo em 30 dias, não achado em 7.
+// Prazos do banco (docs/SPEC-venues.md): achado é checado de novo em 30 dias, não achado em 7.
 // Do Google só o place ID fica guardado (os termos permitem; o conteúdo, não).
 const DAY = 24 * 60 * 60;
 const OSM_TTL = (result) => (result.status === "ok" ? 30 : 7) * DAY;
@@ -324,7 +324,7 @@ function createVenueServicesHandlers({
       // Billing follows the priciest field. editorialSummary/parking/payments already make this
       // Enterprise + Atmosphere (1,000 free a month), so reviews ride along at no extra cost;
       // the photo list stays IDs Only, which is unbilled. Photos are their own click
-      // (SPEC-google-on-click.md): whoever only wants the rating spends no media calls.
+      // (docs/SPEC-google-on-click.md): whoever only wants the rating spends no media calls.
       const mask =
         mode === "photos"
           ? "photos,attributions"
@@ -472,7 +472,7 @@ function createVenueServicesHandlers({
 
   async function load(identity, key, mode, options, store, db) {
     if (mode !== "services") return google(identity, key, mode, options, store);
-    // Google only on the visitor's click (SPEC-google-on-click.md); opening the page is OSM alone.
+    // Google only on the visitor's click (docs/SPEC-google-on-click.md); opening the page is OSM alone.
     // In parallel: Google almost never fills every field, so waiting on it first only
     // stacked Overpass's latency (up to its timeout) behind Google's.
     const [primary, fallback, last] = await Promise.all([

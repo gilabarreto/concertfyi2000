@@ -1,4 +1,4 @@
-// Uma tabela chave-valor no D1 (SPEC-venues.md). O prazo nunca apaga nada: ele só diz
+// Uma tabela chave-valor no D1 (docs/SPEC-venues.md). O prazo nunca apaga nada: ele só diz
 // quando vale checar a fonte de novo. Se a checagem falha ou volta parcial, o valor
 // antigo continua servido e guardado, e a próxima chamada tenta outra vez.
 //

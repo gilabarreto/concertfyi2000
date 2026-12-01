@@ -30,7 +30,7 @@ import { bandLeader, loadArtistData, missedMbid } from "../helpers/artistData";
 import { clearAccessToken } from "../helpers/spotifyAuth";
 
 // Places content is retained only while displayed. `google` is the visitor's click
-// (SPEC-google-on-click.md); without it the server answers from OpenStreetMap alone.
+// (docs/SPEC-google-on-click.md); without it the server answers from OpenStreetMap alone.
 export const useVenueServices = (identity, enabled, google) =>
   useQuery({
     queryKey: ["venue-services", identity, google],
