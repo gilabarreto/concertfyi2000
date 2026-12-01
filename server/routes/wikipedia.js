@@ -1,8 +1,18 @@
 const { request } = require("../http");
 
-// Reject disambiguation pages and non-musical namesakes (e.g. Phoenix the city).
-const MUSIC_DESCRIPTION =
-  /\b(band|singer|musician|rapper|songwriter|musical|music duo|music group|DJ|disc jockey|composer|record producer|rock duo|pop duo|rock group|pop group)\b/i;
+// Reject disambiguation pages and non-musical namesakes (e.g. Phoenix the city). The short
+// description often names only the main job ("American actress" for Hilary Duff), so the
+// first sentence of the article counts too, for the performer words.
+const PERFORMER =
+  "band|singer|musician|rapper|songwriter|guitarist|bassist|drummer|pianist|violinist|cellist|saxophonist|vocalist|DJ|disc jockey|composer|record producer|conductor";
+const MUSIC_DESCRIPTION = new RegExp(
+  `\\b(${PERFORMER}|musical|music duo|music group|duo|trio|quartet|ensemble|orchestra|choir|rock group|pop group)\\b`,
+  "i",
+);
+const MUSIC_SENTENCE = new RegExp(`\\b(${PERFORMER})\\b`, "i");
+const isMusic = (data) =>
+  MUSIC_DESCRIPTION.test(data?.description || "") ||
+  MUSIC_SENTENCE.test((data?.extract || "").split(". ")[0]);
 
 function createWikipediaHandler({ fetchJson = request } = {}) {
   return async (req, res) => {
@@ -29,12 +39,7 @@ function createWikipediaHandler({ fetchJson = request } = {}) {
           if (error.status === 404) continue;
           throw error;
         }
-        if (
-          data?.type === "disambiguation" ||
-          !MUSIC_DESCRIPTION.test(data?.description || "") ||
-          !data?.extract
-        )
-          continue;
+        if (data?.type === "disambiguation" || !isMusic(data) || !data?.extract) continue;
         const pageUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent((data.title || name).replace(/ /g, "_"))}`;
         res.set("Cache-Control", "public, max-age=86400");
         return res.json({

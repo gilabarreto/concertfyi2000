@@ -72,6 +72,23 @@ test("Air Supply biography accepts Wikipedia's soft rock group description", asy
   assert.ok(res.body.extract);
 });
 
+test("a musician whose short description names another job passes by the first sentence", async () => {
+  const res = await call(
+    async () => ({
+      title: "Hilary Duff",
+      description: "American actress (born 1987)",
+      extract: "Hilary Erhardt Duff is an American actress and singer. She rose to fame...",
+    }),
+    "Hilary Duff",
+  );
+  assert.equal(res.body.title, "Hilary Duff");
+  const guitarist = await call(
+    async () => ({ title: "Dweezil Zappa", description: "American rock guitarist", extract: "x" }),
+    "Dweezil Zappa",
+  );
+  assert.equal(guitarist.body.title, "Dweezil Zappa");
+});
+
 test("a non-musical group description does not pass the artist filter", async () => {
   const res = await call(
     async () => ({
