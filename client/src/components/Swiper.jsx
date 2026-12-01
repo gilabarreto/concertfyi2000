@@ -135,7 +135,7 @@ export default function Swiper() {
           setlist,
           selectedArtist.artistName,
           selectedArtist.eventId,
-          selectedEvent?._embedded?.venues?.[0]?.country?.countryCode,
+          selectedEvent,
         );
         if (!target) {
           const attraction = selectedEvent?._embedded?.attractions?.find(

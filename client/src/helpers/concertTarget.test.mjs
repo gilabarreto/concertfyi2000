@@ -42,6 +42,13 @@ test("artist-only targets preserve Ticketmaster identity, artist name and select
   assert.equal(getArtistOverviewTarget("tm", ""), null);
 });
 
+const tmEvent = (code, mbid) => ({
+  _embedded: {
+    venues: [{ country: { countryCode: code } }],
+    attractions: mbid ? [{ name: "Trooper", externalLinks: { musicbrainz: [{ id: mbid }] } }] : [],
+  },
+});
+
 test("namesakes: the one who has played the event's country", () => {
   const at = (id, mbid, code) => ({
     ...show(id, "Trooper", mbid),
@@ -49,9 +56,31 @@ test("namesakes: the one who has played the event's country", () => {
   });
   const shows = [at("ro", "romanian", "RO"), at("ca", "canadian", "CA")];
   assert.equal(
-    getConcertTarget(shows, "Trooper", "event", "CA").pathname,
+    getConcertTarget(shows, "Trooper", "event", tmEvent("CA")).pathname,
     "/artists/canadian/concerts/ca",
   );
-  assert.equal(getConcertTarget(shows, "Trooper", "event", "US"), null);
+  assert.equal(getConcertTarget(shows, "Trooper", "event", tmEvent("US")), null);
   assert.equal(getConcertTarget(shows, "Trooper", "event"), null);
+  assert.equal(
+    getConcertTarget(shows, "Trooper", "event", tmEvent("US", "ROMANIAN")).pathname,
+    "/artists/romanian/concerts/ro",
+    "o mbid da Ticketmaster decide antes do país",
+  );
+});
+
+test("same mbid, different name: ABBA Revisited is REVISITED - The ABBA Tribute", () => {
+  const event = {
+    _embedded: {
+      attractions: [
+        { name: "REVISITED - The ABBA Tribute", externalLinks: { musicbrainz: [{ id: "abba" }] } },
+      ],
+    },
+  };
+  const target = getConcertTarget(
+    [show("x", "ABBA Revisited", "abba")],
+    "REVISITED - The ABBA Tribute",
+    "event",
+    event,
+  );
+  assert.equal(target.pathname, "/artists/abba/concerts/x");
 });
