@@ -114,6 +114,7 @@ test("record shops: nearest first, instrument and video stores left out", async 
     shop("near", "Sloth Records", 51.039, -114.072),
     shop("g", "Guitarworks", 51.04, -114.07),
     shop("v", "Blockbuster Video", 51.04, -114.07),
+    shop("mc", "Music Centre Canada", 51.04, -114.07),
     shop("away", "Shed Rekkids", 53.5, -113.5),
     shop("nosite", "Vinyl Without A Site", 51.0382, -114.0716, null),
     shop("chain1", "Sunrise Records", 51.04, -114.08, "https://www.sunriserecords.com/"),
