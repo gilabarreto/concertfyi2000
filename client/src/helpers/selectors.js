@@ -92,11 +92,18 @@ export const artistKey = (name = "") =>
     .replace(/\s+(and|&)\s+(his|her|their)\s+band\b/, " band")
     .replace(/[^\p{L}\p{N}]/gu, "");
 
-// O nome exato, com uma exceção: "X and His Band" é "X Band". O join continua literal —
-// artistKey (acima) é para achar o artista na busca, não para casar shows.
+// O nome exato, com três folgas que não são fuzzy: acento ("Helene"/"Hélène" Grimaud),
+// apóstrofo e aspas tipográficos ("Jason Bonham’s"/"Jason Bonham's") e "X and His Band" =
+// "X Band". Caixa e o resto contam — artistKey (acima) é para achar o artista na busca.
 const BAND = /\s+(and|&)\s+(his|her|their)\s+band$/i;
-export const sameArtistName = (a, b) =>
-  !!a && !!b && (a === b || a.replace(BAND, " Band") === b.replace(BAND, " Band"));
+const plain = (name) =>
+  name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[‘’ʼ`´]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(BAND, " Band");
+export const sameArtistName = (a, b) => !!a && !!b && (a === b || plain(a) === plain(b));
 
 export function isArtist(attraction, artist) {
   const { name, mbid } = typeof artist === "string" ? { name: artist } : artist || {};

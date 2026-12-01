@@ -12,6 +12,7 @@ import {
   getUpcomingConcertsByArtist,
   isArtist,
   artistKey,
+  sameArtistName,
   fixTicketmasterMbid,
   eventStatusLabel,
   getBestImage,
@@ -466,4 +467,12 @@ test("artistKey: pontuação e 'and His Band' não separam o mesmo artista", () 
   assert.ok(
     isArtist({ name: "Gene Simmons and His Band" }, { name: "Gene Simmons Band", mbid: "x" }),
   );
+});
+
+test("sameArtistName: acento e apóstrofo tipográfico não separam; caixa separa", () => {
+  assert.ok(sameArtistName("Helene Grimaud", "Hélène Grimaud"));
+  assert.ok(
+    sameArtistName("Jason Bonham's Led Zeppelin Evening", "Jason Bonham’s Led Zeppelin Evening"),
+  );
+  assert.ok(!sameArtistName("radiohead", "Radiohead"));
 });
