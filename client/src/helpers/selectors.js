@@ -85,12 +85,17 @@ export const artistOf = (event) =>
 // "X and His Band" = "X Band" (Ticketmaster: "Gene Simmons and His Band"; setlist.fm: "Gene
 // Simmons Band").
 export const artistKey = (name = "") =>
-  name
+  nameKey(name.replace(/\s+(and|&)\s+(his|her|their)\s+band\b/i, " band"));
+
+// Sem acento e em minúsculas ("Montréal" = "montreal"): cidade contra cidade.
+export const fold = (value) =>
+  (value || "")
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+(and|&)\s+(his|her|their)\s+band\b/, " band")
-    .replace(/[^\p{L}\p{N}]/gu, "");
+    .trim()
+    .toLowerCase();
+// Além disso sem pontuação e espaço ("Rogers Arena" = "rogersarena"): nome de venue ou artista.
+export const nameKey = (value) => fold(value).replace(/[^\p{L}\p{N}]/gu, "");
 
 // O nome exato, com quatro folgas que não são fuzzy: caixa ("Why?"/"WHY?"), acento
 // ("Helene"/"Hélène" Grimaud), apóstrofo e aspas tipográficos ("Jason Bonham’s"/"Jason
@@ -220,15 +225,7 @@ function byCity(events, cityName, sameCity, center) {
         const km = distanceKm(location?.latitude, location?.longitude, center.lat, center.long);
         if (km === null || km > 50) return false;
       }
-      const normalize = (value) =>
-        value
-          .normalize("NFKD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .trim()
-          .toLowerCase();
-      return sameCity
-        ? normalize(venueCity) === normalize(cityName)
-        : normalize(venueCity) !== normalize(cityName);
+      return sameCity ? fold(venueCity) === fold(cityName) : fold(venueCity) !== fold(cityName);
     })
     .map(withTicketmasterDate)
     .filter((item) => item.dateObj >= today)
@@ -312,20 +309,14 @@ export function getTicketmasterGenres(attraction) {
 export function getRecentUpcomingSetlists(shows = [], city, countryCode, now = new Date()) {
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
-  const normalize = (value) =>
-    (value || "")
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim()
-      .toLowerCase();
   return shows
     .filter((show) => /^\d{2}-\d{2}-\d{4}$/.test(show.eventDate || ""))
     .map((show) => ({ ...show, dateObj: parseSetlistDate(show.eventDate) }))
     .filter(
       (show) =>
         show.dateObj >= today &&
-        normalize(show.venue?.city?.name) === normalize(city) &&
-        (!countryCode || normalize(show.venue?.city?.country?.code) === normalize(countryCode)),
+        fold(show.venue?.city?.name) === fold(city) &&
+        (!countryCode || fold(show.venue?.city?.country?.code) === fold(countryCode)),
     )
     .sort((a, b) => (b.lastUpdated || "").localeCompare(a.lastUpdated || ""));
 }

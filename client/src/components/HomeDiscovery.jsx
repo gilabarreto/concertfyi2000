@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { faBuilding } from "@fortawesome/free-solid-svg-icons/faBuilding";
 import { useCitySetlists, useLocalEvents, useRecordShops } from "../api/queries";
-import { artistOf, getExploreEvents, getUpcomingConcertsByCity } from "../helpers/selectors";
+import {
+  artistOf,
+  fold,
+  getExploreEvents,
+  getUpcomingConcertsByCity,
+  nameKey,
+} from "../helpers/selectors";
 import CardTitle from "./ArtistPage/CardTitle";
 import Icon from "./Icon";
 import ConcertList from "./ArtistPage/ConcertList";
@@ -16,12 +22,6 @@ import useIsSmallScreen from "../hooks/useScreenSize";
 
 import { useT } from "../i18n";
 import { safeUrl } from "../helpers/safeUrl";
-const normalize = (value = "") =>
-  value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
 function VenueTile({ venue, ticketmaster }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
@@ -165,7 +165,7 @@ export default function HomeDiscovery({ location }) {
   const events = local.data?._embedded?.events || [];
   const byVenue = new Map();
   for (const { venue } of setlists.data?.setlist || []) {
-    if (!venue?.id || normalize(venue.city?.name) !== normalize(city)) continue;
+    if (!venue?.id || fold(venue.city?.name) !== fold(city)) continue;
     const entry = byVenue.get(venue.id) || { ...venue, shows: 0 };
     entry.shows += 1;
     byVenue.set(venue.id, entry);
@@ -230,8 +230,7 @@ export default function HomeDiscovery({ location }) {
             .flatMap((event) => event._embedded?.venues || [])
             .filter(
               (item) =>
-                normalize(item.name) === normalize(venue.name) &&
-                normalize(item.city?.name) === normalize(city),
+                nameKey(item.name) === nameKey(venue.name) && fold(item.city?.name) === fold(city),
             );
           const ids = new Set(matches.map((item) => item.id));
           return (

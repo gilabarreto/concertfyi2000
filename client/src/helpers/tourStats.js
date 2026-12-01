@@ -1,4 +1,5 @@
 import {
+  nameKey,
   dateLabel,
   distanceKm,
   parseSetlistDate,
@@ -82,23 +83,17 @@ export function getTourMapData(setlists = [], artistId, tourName, now = new Date
 }
 
 export function findTourUpcomingEvent(show, events = []) {
-  const normalize = (value) =>
-    (value || "")
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
   const date = show.eventDate.split("-").reverse().join("-");
-  const venueName = normalize(show.venue?.name);
-  const cityName = normalize(show.venue?.city?.name);
-  const country = normalize(show.venue?.city?.country?.code);
+  const venueName = nameKey(show.venue?.name);
+  const cityName = nameKey(show.venue?.city?.name);
+  const country = nameKey(show.venue?.city?.country?.code);
   const candidates = events.filter((event) => {
     const venue = event._embedded?.venues?.[0];
-    const eventCountry = normalize(venue?.country?.countryCode);
+    const eventCountry = nameKey(venue?.country?.countryCode);
     return (
       event.dates?.start?.localDate === date &&
       event._embedded?.attractions?.some(
-        (artist) => normalize(artist.name) === normalize(show.artist?.name),
+        (artist) => nameKey(artist.name) === nameKey(show.artist?.name),
       ) &&
       !(country && eventCountry && country !== eventCountry)
     );
@@ -108,8 +103,8 @@ export function findTourUpcomingEvent(show, events = []) {
     return (
       venueName &&
       cityName &&
-      normalize(venue?.name) === venueName &&
-      normalize(venue?.city?.name) === cityName
+      nameKey(venue?.name) === venueName &&
+      nameKey(venue?.city?.name) === cityName
     );
   });
   if (exact.length) return exact.length === 1 ? exact[0] : null;
@@ -118,8 +113,8 @@ export function findTourUpcomingEvent(show, events = []) {
   // Require one compatible location on this artist's date, never just the date.
   const matches = candidates.filter((event) => {
     const venue = event._embedded?.venues?.[0];
-    if (cityName && normalize(venue?.city?.name) === cityName) return true;
-    if (venueName && normalize(venue?.name) === venueName) return true;
+    if (cityName && nameKey(venue?.city?.name) === cityName) return true;
+    if (venueName && nameKey(venue?.name) === venueName) return true;
     const coords = show.venue?.city?.coords;
     const location = venue?.location;
     const km = distanceKm(coords?.lat, coords?.long, location?.latitude, location?.longitude);
