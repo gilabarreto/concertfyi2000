@@ -116,3 +116,33 @@ jobs:
           fi
           gh issue create --title "$TITLE" \
             --body "Uma mediana passou do piso em \`scripts/vitals.sh\` (performance < 50, LCP > 8 s ou CLS > 0,25). Tabela no resumo [desta run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Comparar com a faixa do CONSTRAINTS.md antes de concluir: o runner não é o aparelho de lá."
+
+  # Artistas com show nas cidades grandes passam pelo join do app (scripts/artist-audit.mjs) e
+  # quem sairia com página incompleta vira lista: nome que não casa entre setlist.fm e
+  # Ticketmaster, mbid errado, homônimo. As suspeitas ficam no resumo da run; bug abre issue.
+  artists:
+    name: Artist pages audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Audit 150 artists
+        run: node --no-warnings scripts/artist-audit.mjs 150
+
+      - name: Open an issue if an artist page breaks
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "Artist pages audit found bugs"
+        run: |
+          if gh issue list --state open --json title -q '.[].title' | grep -qxF "$TITLE"; then
+            echo "já existe issue aberta"; exit 0
+          fi
+          gh issue create --title "$TITLE" \
+            --body "A lista está no resumo [desta run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Cada BUG é um artista cuja página sai sem setlist, sem próximos shows ou sem dados da Ticketmaster."
