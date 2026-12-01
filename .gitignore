@@ -51,3 +51,6 @@ C:\\Users\\*
 
 # === DADOS GERADOS (Overture, CSV da Ticketmaster) ===
 data/
+
+# graphify (grafo local do código)
+graphify-out/
