@@ -6,7 +6,7 @@ import Icon from "../Icon";
 import { faCamera } from "@fortawesome/free-solid-svg-icons/faCamera";
 
 import { useT } from "../../i18n";
-const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : undefined);
+import { safeUrl } from "../../helpers/safeUrl";
 
 export default function VenuePhotos({ identity, enabled, name }) {
   const t = useT();

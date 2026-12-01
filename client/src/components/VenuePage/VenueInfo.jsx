@@ -8,7 +8,7 @@ import { faHeart as faHeartSolid } from "@fortawesome/free-solid-svg-icons/faHea
 import { faHeart as faHeartRegular } from "@fortawesome/free-regular-svg-icons/faHeart";
 
 import { useT } from "../../i18n";
-const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : undefined);
+import { safeUrl } from "../../helpers/safeUrl";
 const FAVORITE_VENUES_KEY = "favoriteVenueIds";
 const getFavoriteVenues = () => {
   try {

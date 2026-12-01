@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CardTitle from "../ArtistPage/CardTitle";
 
 import { useT } from "../../i18n";
-const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : undefined);
+import { safeUrl } from "../../helpers/safeUrl";
 const PREVIEW_LINES = 5;
 
 // Reviews arrive with the venue's services payload: one billed Google call carries both.

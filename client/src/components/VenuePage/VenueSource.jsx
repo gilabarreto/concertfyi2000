@@ -1,5 +1,5 @@
 import { useT } from "../../i18n";
-const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : undefined);
+import { safeUrl } from "../../helpers/safeUrl";
 
 export default function VenueSource({ detail, inline = false }) {
   const t = useT();

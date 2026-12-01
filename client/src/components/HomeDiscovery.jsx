@@ -15,13 +15,13 @@ import RecordShopTile from "./RecordShopTile";
 import useIsSmallScreen from "../hooks/useScreenSize";
 
 import { useT } from "../i18n";
+import { safeUrl } from "../helpers/safeUrl";
 const normalize = (value = "") =>
   value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
-const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : undefined);
 function VenueTile({ venue, ticketmaster }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
