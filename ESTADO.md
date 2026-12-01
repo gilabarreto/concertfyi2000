@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `d592937` (site da loja precisa falar de disco; amostra de ~160 sites EUA/Canadá).
+Último commit relevante: `e7eb3e7` (mbid errado da Ticketmaster: P.O.D., Trooper; homônimo pelo país, `d8b2ccf`).
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
