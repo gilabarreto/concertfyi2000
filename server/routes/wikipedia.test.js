@@ -87,6 +87,11 @@ test("a musician whose short description names another job passes by the first s
     "Dweezil Zappa",
   );
   assert.equal(guitarist.body.title, "Dweezil Zappa");
+  const group = await call(
+    async () => ({ title: "The Pharcyde", description: "American hip-hop group", extract: "x" }),
+    "The Pharcyde",
+  );
+  assert.equal(group.body.title, "The Pharcyde");
 });
 
 test("a non-musical group description does not pass the artist filter", async () => {

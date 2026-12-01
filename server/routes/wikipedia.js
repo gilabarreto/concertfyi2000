@@ -6,7 +6,7 @@ const { request } = require("../http");
 const PERFORMER =
   "band|singer|musician|rapper|songwriter|guitarist|bassist|drummer|pianist|violinist|cellist|saxophonist|vocalist|DJ|disc jockey|composer|record producer|conductor";
 const MUSIC_DESCRIPTION = new RegExp(
-  `\\b(${PERFORMER}|musical|music duo|music group|duo|trio|quartet|ensemble|orchestra|choir|rock group|pop group)\\b`,
+  `\\b(${PERFORMER}|musical|music duo|music group|duo|trio|quartet|ensemble|orchestra|choir|(rock|pop|hip[- ]hop|rap|punk|metal|indie|folk|jazz|country|electronic|r&b|soul|reggae|emo) (group|collective|act))\\b`,
   "i",
 );
 const MUSIC_SENTENCE = new RegExp(`\\b(${PERFORMER})\\b`, "i");
