@@ -307,18 +307,6 @@ export default function Setlist({ concert, setlist, ticketmaster, fallbackImage 
               })}
             </ol>
 
-            {/* O space-y-2 do card vence o mt-4 da Pagination; o wrapper devolve o respiro. */}
-            {paginated && (
-              <div className="pt-2">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={pageCount}
-                  onPageChange={goToPage}
-                  label="Setlist pages"
-                />
-              </div>
-            )}
-
             <div className="mx-[12px] flex justify-center bg-white px-2 py-3 sm:px-4">
               <button
                 onClick={handleSpotifyPlaylist}
@@ -331,6 +319,18 @@ export default function Setlist({ concert, setlist, ticketmaster, fallbackImage 
                 {creatingPlaylist ? t("Creating playlist…") : t("Create Spotify Playlist")}
               </button>
             </div>
+
+            {/* O space-y-2 do card vence o mt-4 da Pagination; o wrapper devolve o respiro. */}
+            {paginated && (
+              <div className="pt-2">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={pageCount}
+                  onPageChange={goToPage}
+                  label="Setlist pages"
+                />
+              </div>
+            )}
           </>
         )}
       </>
