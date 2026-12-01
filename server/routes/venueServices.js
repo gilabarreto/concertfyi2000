@@ -1,4 +1,4 @@
-const { request } = require("../http");
+const { request, safeUrl } = require("../http");
 const { createStore } = require("../store");
 const { overtureVenue } = require("../overture");
 const { createSiteAbout } = require("../venueSite");
@@ -8,7 +8,6 @@ const DAY = 24 * 60 * 60;
 const OSM_TTL = (result) => (result.status === "ok" ? 30 : 7) * DAY;
 const PLACE_ID_TTL = (id) => (id ? 365 : 7) * DAY;
 const { nearby, venueNamesMatch, venueNamesOverlap } = require("../venueIdentity");
-const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : "");
 const booleanLines = (options, labels) =>
   Object.entries(labels)
     .filter(([key]) => typeof options?.[key] === "boolean")

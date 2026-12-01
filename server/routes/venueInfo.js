@@ -1,9 +1,8 @@
-const { request } = require("../http");
+const { request, safeUrl } = require("../http");
 const { createStore } = require("../store");
 const { normalize, nearby } = require("../venueIdentity");
 const VENUE_DESCRIPTION =
   /\b(stadium|arena|venue|theat(?:re|er)|concert hall|music hall|club|auditorium|amphitheat(?:re|er)|arts cent(?:re|er))\b/i;
-const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : "");
 const claim = (entity, property) =>
   (entity.claims?.[property] || [])
     .filter((item) => item.rank !== "deprecated")

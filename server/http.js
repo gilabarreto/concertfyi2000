@@ -23,4 +23,7 @@ const request = async (url, { params, ...init } = {}) => {
   return data;
 };
 
-module.exports = { request };
+// Link vindo de terceiro só sai se for http(s): bloqueia javascript: e afins.
+const safeUrl = (value) => (/^https?:\/\//i.test(value || "") ? value : "");
+
+module.exports = { request, safeUrl };

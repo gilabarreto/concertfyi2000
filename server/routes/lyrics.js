@@ -2,12 +2,7 @@ const { request } = require("../http");
 
 // Caixa, acento e pontuação fora: o setlist.fm escreve "Dont Look Back in Anger" e o
 // LRCLIB "Don't Look Back In Anger".
-const normalize = (text) =>
-  String(text || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+const { normalize } = require("../venueIdentity");
 
 // O /api/get exige o nome exato. Sem par, o /api/search acha a grafia do LRCLIB, mas só
 // vale um resultado com o mesmo artista e a mesma música depois de normalizar — nunca o
