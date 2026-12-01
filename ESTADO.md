@@ -1,6 +1,6 @@
 # Estado — 2026-11-29
 
-Último commit relevante: `777627c` (busca do setlist.fm falha no nome → mbid da Ticketmaster; Choir! Choir! Choir!).
+Último commit relevante: `83582db`. Auditoria de artistas (`7c06a1b`): `scripts/artist-audit.mjs`, toda segunda no weekly-checks; BUG abre issue.
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
