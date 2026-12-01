@@ -11,6 +11,7 @@ import {
   getPastConcertsByArtist,
   getUpcomingConcertsByArtist,
   isArtist,
+  artistKey,
   fixTicketmasterMbid,
   eventStatusLabel,
   getBestImage,
@@ -456,4 +457,13 @@ test("fixTicketmasterMbid: nome igual num país onde o artista tocou vence o mbi
   assert.equal(fixTicketmasterMbid(fixed, artist, shows), fixed, "já certo: mesmo objeto");
   const elsewhere = { attractions: [pod], events: [event("RO")] };
   assert.equal(fixTicketmasterMbid(elsewhere, artist, shows), elsewhere, "outro país: homônimo");
+});
+
+test("artistKey: pontuação e 'and His Band' não separam o mesmo artista", () => {
+  assert.equal(artistKey("Gene Simmons and His Band"), artistKey("Gene Simmons Band"));
+  assert.equal(artistKey("W.A.S.P."), artistKey("WASP"));
+  assert.notEqual(artistKey("Gene Simmons"), artistKey("Gene Simmons Band"));
+  assert.ok(
+    isArtist({ name: "Gene Simmons and His Band" }, { name: "Gene Simmons Band", mbid: "x" }),
+  );
 });

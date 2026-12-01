@@ -1,11 +1,4 @@
-import { getPastConcertsByArtist } from "./selectors.js";
-
-const normalize = (name = "") =>
-  name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, "");
+import { artistKey, getPastConcertsByArtist } from "./selectors.js";
 
 // Ticketmaster IDs are not MusicBrainz IDs: an artist without past shows needs
 // an artist-only route, with the name in the URL so refresh and sharing work.
@@ -24,7 +17,7 @@ export function getArtistOverviewTarget(artistId, artistName, eventId) {
 export function getConcertTarget(shows = [], artistName, eventId, countryCode) {
   if (!artistName || !eventId) return null;
   const matches = shows.filter(
-    (show) => show.id && show.artist?.mbid && normalize(show.artist.name) === normalize(artistName),
+    (show) => show.id && show.artist?.mbid && artistKey(show.artist.name) === artistKey(artistName),
   );
   let artists = [...new Set(matches.map((show) => show.artist.mbid))];
   if (artists.length > 1 && countryCode)

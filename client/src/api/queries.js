@@ -26,6 +26,7 @@ import {
   getRecordShopAbout,
 } from "./api";
 import { findTrackUri } from "../helpers/spotifyPlaylist";
+import { artistKey } from "../helpers/selectors";
 import { clearAccessToken } from "../helpers/spotifyAuth";
 
 // Places content is retained only while displayed. `google` is the visitor's click
@@ -263,7 +264,14 @@ export const useLocalEvents = (lat, long) => {
 export const useArtistBackground = (artist) => {
   return useQuery({
     queryKey: ["artist-wikipedia", artist],
-    queryFn: () => getArtistBackground(artist),
+    // Banda solo sem página própria ("Gene Simmons Band"): a página do líder.
+    // ponytail: só "X Band" e "X and His Band"; outros projetos solo ficam sem bio.
+    queryFn: async () => {
+      const page = await getArtistBackground(artist);
+      const leader = artist.match(/^(.+?)(\s+(and|&)\s+(his|her|their))?\s+band$/i)?.[1];
+      if (page?.extract || !leader?.includes(" ")) return page;
+      return getArtistBackground(leader);
+    },
     enabled: !!artist,
     ...songCache,
   });
@@ -277,8 +285,6 @@ export const useTicketmasterSearch = (artistName) => {
     staleTime: 0,
   });
 };
-
-const bare = (name = "") => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
 // As duas APIs se juntam pelo nome do artista e nenhuma delas é obrigatória: a página existe
 // só com o setlist, e existe só com o Ticketmaster. Por isso cada uma engole o próprio erro e
@@ -296,7 +302,11 @@ export async function fetchArtistData(artistName) {
       return { _embedded: {} };
     }),
   ]);
-  const setlist = setlistRes?.setlist || [];
+  let setlist = setlistRes?.setlist || [];
+  // "X and His Band" não acha nada no setlist.fm, que guarda "X Band".
+  const band = artistName.replace(/\s+(and|&)\s+(his|her|their)\s+band$/i, " Band");
+  if (band !== artistName && !setlist.some((s) => artistKey(s.artist?.name) === artistKey(band)))
+    setlist = (await getSetlist(band).catch(() => null))?.setlist || setlist;
   const ticketmaster = ticketmasterRes?._embedded || {};
   const mbid = missedMbid(artistName, setlist, ticketmaster);
   if (!mbid) return { setlist, ticketmaster };
@@ -307,9 +317,10 @@ export async function fetchArtistData(artistName) {
 // O mbid que a Ticketmaster dá ao nome buscado, quando a busca do setlist.fm não trouxe ninguém
 // com esse nome. Senão, undefined.
 export function missedMbid(artistName, setlist = [], ticketmaster = {}) {
-  if (setlist.some((show) => bare(show.artist?.name) === bare(artistName))) return undefined;
-  return ticketmaster.attractions?.find((a) => bare(a.name) === bare(artistName))?.externalLinks
-    ?.musicbrainz?.[0]?.id;
+  if (setlist.some((show) => artistKey(show.artist?.name) === artistKey(artistName)))
+    return undefined;
+  return ticketmaster.attractions?.find((a) => artistKey(a.name) === artistKey(artistName))
+    ?.externalLinks?.musicbrainz?.[0]?.id;
 }
 
 export const useArtistData = (artistName) => {

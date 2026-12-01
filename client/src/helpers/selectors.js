@@ -80,12 +80,29 @@ export const artistOf = (event) =>
 // Setlist.fm and Ticketmaster have no id in common, but Ticketmaster lists the artist's
 // MusicBrainz id under externalLinks.musicbrainz, and that is setlist.fm's artist.mbid.
 // When both sides have it, the id decides (a namesake with another mbid is a different
-// act); otherwise the exact name does. `artist` is a name or setlist.fm's { name, mbid }.
+// act); otherwise the exact name does (sameArtistName). `artist` is a name or setlist.fm's { name, mbid }.
+// Chave de nome para casar fontes: sem acento, caixa e pontuação ("W.A.S.P." = "WASP"), e
+// "X and His Band" = "X Band" (Ticketmaster: "Gene Simmons and His Band"; setlist.fm: "Gene
+// Simmons Band").
+export const artistKey = (name = "") =>
+  name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+(and|&)\s+(his|her|their)\s+band\b/, " band")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+
+// O nome exato, com uma exceção: "X and His Band" é "X Band". O join continua literal —
+// artistKey (acima) é para achar o artista na busca, não para casar shows.
+const BAND = /\s+(and|&)\s+(his|her|their)\s+band$/i;
+export const sameArtistName = (a, b) =>
+  !!a && !!b && (a === b || a.replace(BAND, " Band") === b.replace(BAND, " Band"));
+
 export function isArtist(attraction, artist) {
   const { name, mbid } = typeof artist === "string" ? { name: artist } : artist || {};
   const id = attraction?.externalLinks?.musicbrainz?.[0]?.id;
   if (mbid && id) return id.toLowerCase() === mbid.toLowerCase();
-  return !!name && attraction?.name === name;
+  return sameArtistName(attraction?.name, name);
 }
 
 // A Ticketmaster às vezes cadastra o mbid errado: o Trooper canadense com o da banda romena,
@@ -105,7 +122,7 @@ export function fixTicketmasterMbid(ticketmaster = {}, artist, shows = []) {
   for (const event of ticketmaster.events || [])
     if (countries.has(event._embedded?.venues?.[0]?.country?.countryCode))
       for (const a of event._embedded?.attractions || [])
-        if (a.name === artist.name && !isArtist(a, artist)) wrong.add(a.id);
+        if (sameArtistName(a.name, artist.name) && !isArtist(a, artist)) wrong.add(a.id);
   if (!wrong.size) return ticketmaster;
   const fix = (a) =>
     wrong.has(a.id)
