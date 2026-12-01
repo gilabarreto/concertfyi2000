@@ -41,3 +41,17 @@ test("artist-only targets preserve Ticketmaster identity, artist name and select
   assert.equal(getArtistOverviewTarget(null, "Artist"), null);
   assert.equal(getArtistOverviewTarget("tm", ""), null);
 });
+
+test("namesakes: the one who has played the event's country", () => {
+  const at = (id, mbid, code) => ({
+    ...show(id, "Trooper", mbid),
+    venue: { city: { country: { code } } },
+  });
+  const shows = [at("ro", "romanian", "RO"), at("ca", "canadian", "CA")];
+  assert.equal(
+    getConcertTarget(shows, "Trooper", "event", "CA").pathname,
+    "/artists/canadian/concerts/ca",
+  );
+  assert.equal(getConcertTarget(shows, "Trooper", "event", "US"), null);
+  assert.equal(getConcertTarget(shows, "Trooper", "event"), null);
+});

@@ -32,8 +32,12 @@ export default function ViewConcertButton({ event, artistName }) {
       });
       const attraction = event._embedded?.attractions?.find((artist) => artist.name === artistName);
       const target =
-        getConcertTarget(data.setlist, artistName, event.id) ||
-        getArtistOverviewTarget(attraction?.id, artistName, event.id);
+        getConcertTarget(
+          data.setlist,
+          artistName,
+          event.id,
+          event._embedded?.venues?.[0]?.country?.countryCode,
+        ) || getArtistOverviewTarget(attraction?.id, artistName, event.id);
       if (!target) throw new Error("No artist concert found");
       // The selected event can be absent from the artist search; retain the real
       // event clicked in Home/venue so Next Concert never selects another date.

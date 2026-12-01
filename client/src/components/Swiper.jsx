@@ -128,11 +128,16 @@ export default function Swiper() {
 
         const { setlist = [], ticketmaster = {} } = response.data;
 
-        const target = getConcertTarget(setlist, selectedArtist.artistName, selectedArtist.eventId);
+        const selectedEvent = localEventsData?._embedded?.events?.find(
+          (event) => event.id === selectedArtist.eventId,
+        );
+        const target = getConcertTarget(
+          setlist,
+          selectedArtist.artistName,
+          selectedArtist.eventId,
+          selectedEvent?._embedded?.venues?.[0]?.country?.countryCode,
+        );
         if (!target) {
-          const selectedEvent = localEventsData?._embedded?.events?.find(
-            (event) => event.id === selectedArtist.eventId,
-          );
           const attraction = selectedEvent?._embedded?.attractions?.find(
             (artist) => artist.id === selectedArtist.artistId,
           );
