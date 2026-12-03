@@ -198,7 +198,7 @@ export default function ArtistInfo(props) {
               ) : (
                 <p className="text-sm text-zinc-500">
                   <span className="font-semibold">{t("Bio:")}</span>&ensp;
-                  {t("No biography available.")}
+                  {t("Not available.")}
                 </p>
               )}
             </li>

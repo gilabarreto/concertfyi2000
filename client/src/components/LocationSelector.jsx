@@ -128,9 +128,7 @@ export default function LocationSelector({
         <span
           className={`tracking-tight ${placement === "top" ? "text-xl font-normal" : "text-lg font-medium"}`}
         >
-          {isLoading && !selectedLocation
-            ? t("Locating…")
-            : displayName || t("No location available.")}
+          {isLoading && !selectedLocation ? t("Locating…") : displayName || t("Not available.")}
         </span>
         <Icon className="text-sm" icon={showDropdown ? faChevronUp : faChevronDown} />
       </button>

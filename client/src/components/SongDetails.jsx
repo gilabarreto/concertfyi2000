@@ -109,7 +109,7 @@ export default function SongDetails({ songName, artistName }) {
           {loading && <p className="text-sm text-zinc-500 text-center">{t("Loading…")}</p>}
           {!loading && (lyricsError || !lyrics) && (
             <p className="text-sm text-zinc-500 text-center">
-              {t("No lyrics available.")}{" "}
+              {t("Not available.")}{" "}
               {/* Only a search link: Genius has no free lyrics API, and its pages can't be scraped. */}
               <a
                 href={`https://genius.com/search?q=${encodeURIComponent(`${artistName} ${songName}`)}`}
@@ -169,7 +169,7 @@ export default function SongDetails({ songName, artistName }) {
             />
           </div>
         ) : (
-          <p className="mt-3 text-sm text-zinc-500 text-center">{t("No music video available.")}</p>
+          <p className="mt-3 text-sm text-zinc-500 text-center">{t("Not available.")}</p>
         )}
       </details>
 

@@ -112,7 +112,7 @@ export default function ConcertTabs({
             {index === 0 && !concert ? (
               <>
                 {!desktop && <CardTitle>{t("Last Concert")}</CardTitle>}
-                <CardNotice>{t("No last concert available.")}</CardNotice>
+                <CardNotice>{t("Not available.")}</CardNotice>
               </>
             ) : index === 0 ? (
               <LastConcert

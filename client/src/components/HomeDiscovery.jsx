@@ -44,7 +44,7 @@ function VenueTile({ venue, ticketmaster }) {
         ) : (
           <div
             className="aspect-square w-full rounded-md bg-zinc-100 flex items-center justify-center text-red-600"
-            aria-label={t("No photo available.")}
+            aria-label={t("Not available.")}
           >
             <Icon icon={faBuilding} className="text-3xl" />
           </div>

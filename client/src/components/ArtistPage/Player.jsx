@@ -16,7 +16,7 @@ export default function Player({ attraction, mbid }) {
     return (
       <section aria-label={t("Top tracks")} className="space-y-3 lg:flex lg:flex-1 lg:flex-col">
         <CardTitle>{t("Top tracks")}</CardTitle>
-        <CardNotice>{t("No Spotify link available.")}</CardNotice>
+        <CardNotice>{t("Not available.")}</CardNotice>
       </section>
     );
   }

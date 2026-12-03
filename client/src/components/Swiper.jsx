@@ -256,7 +256,7 @@ export default function Swiper() {
   const activeSlide = slides[active];
   const [year, month, day] = (activeSlide?.date || "").split("-").map(Number);
   const concertDate =
-    year && month && day ? dateLabel(new Date(year, month - 1, day)) : t("No date available.");
+    year && month && day ? dateLabel(new Date(year, month - 1, day)) : t("Not available.");
 
   // plain render function, not a component: a component declared inside Swiper would remount
   // every slide on each render, which killed the slide transition
@@ -409,7 +409,7 @@ export default function Swiper() {
                 </h2>
                 <p className="line-clamp-2 sm:line-clamp-none break-words text-base font-normal text-center text-pretty">
                   {activeSlide
-                    ? `${concertDate} @ ${activeSlide.venue || t("No venue available.")}`
+                    ? `${concertDate} @ ${activeSlide.venue || t("Not available.")}`
                     : "\u00a0"}
                 </p>
               </div>

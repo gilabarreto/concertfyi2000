@@ -171,7 +171,7 @@ export default function NextConcert({
                 {tour}
               </button>
             ) : (
-              t("No tour available.")
+              t("Not available.")
             )}
           </li>
           <li className="border-b border-zinc-300/50 py-2">

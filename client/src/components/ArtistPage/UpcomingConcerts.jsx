@@ -29,7 +29,7 @@ export default function UpcomingConcerts(props) {
         // O guard ia só até venues[0], então city.name derrubava a árvore de rotas inteira.
         const venue = concert._embedded?.venues?.[0];
         const parts = [venue?.city?.name, venue?.country?.countryCode].filter(Boolean);
-        return parts.join(", ") || t("No location available.");
+        return parts.join(", ") || t("Not available.");
       }}
       secondaryTextOf={(concert) => eventStatusLabel(concert, t)}
       iconTitle={t("Get tickets")}

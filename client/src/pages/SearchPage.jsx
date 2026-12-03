@@ -62,7 +62,7 @@ export default function SearchPage() {
                   className={`w-full aspect-video rounded-xl bg-zinc-100 bg-center bg-cover flex items-center justify-center p-4 text-sm text-zinc-500 transition-opacity group-hover:opacity-80 ${bestImageUrl ? "" : "border border-zinc-200"}`}
                   style={bestImageUrl ? { backgroundImage: `url(${bestImageUrl})` } : undefined}
                 >
-                  {!bestImageUrl && t("No photo available.")}
+                  {!bestImageUrl && t("Not available.")}
                 </div>
                 <div className="mt-3 flex min-w-0 flex-col items-center gap-1 text-center">
                   <h3 className="text-[1.2rem] font-bold break-words group-hover:text-red-800">

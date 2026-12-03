@@ -1,11 +1,12 @@
-# Estado — 2026-11-29
+# Estado — 2026-12-03
 
 Último commit relevante: `0841b43` (organização pelo graphify; grafo em `graphify-out/`, fora do git). Auditoria de artistas: `scripts/artist-audit.mjs`, weekly.
 Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
 
-- Branch `main`, tudo pushado. "Posso fazer sozinho" do SUGESTOES concluído em 2026-11-27/28
+- Mensagens de campos sem informação padronizadas como “Not available” (EN) / equivalentes traduzidos; estados de listas vazias preservados.
+- Branch `main`; padronização de mensagens está local, sem validação ou publicação. "Posso fazer sozinho" do SUGESTOES concluído em 2026-11-27/28
   (cache setlist.fm, carrossel, fallbacks, CI em PR, Core Web Vitals, CLS da Home — hashes no SUGESTOES).
 - Esperando o dono: riscos aceitos/descartados (resposta 1–7), tag Amazon, Sentry/Analytics, ESLint no server, festas na venue, diferencial, leitor de tela.
 - Testar no aparelho: share no iPhone, skeletons em rede lenta, Top tracks sem Spotify na TM, bio/letra/capa.

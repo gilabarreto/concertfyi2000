@@ -70,7 +70,7 @@ export default function RecordShopTile({ shop }) {
           <ol>
             <li className={`${row} text-zinc-700 leading-relaxed`}>
               <span className="font-semibold">{t("About:")}</span>&ensp;
-              {data?.about || (isLoading ? t("Loading…") : t("No description available."))}
+              {data?.about || (isLoading ? t("Loading…") : t("Not available."))}
               {data?.about && (
                 <span className="block mt-1 text-center text-xs text-zinc-500">
                   {t("Source:")} {data.source}
@@ -91,7 +91,7 @@ export default function RecordShopTile({ shop }) {
                   {shop.address}
                 </a>
               ) : (
-                t("No address available.")
+                t("Not available.")
               )}
             </li>
             <li className={row}>
@@ -102,7 +102,7 @@ export default function RecordShopTile({ shop }) {
                   {shop.phone}
                 </a>
               ) : (
-                t("No phone number available.")
+                t("Not available.")
               )}
             </li>
             <li className={row}>
