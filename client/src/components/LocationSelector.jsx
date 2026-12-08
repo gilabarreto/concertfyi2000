@@ -214,6 +214,18 @@ export default function LocationSelector({
                   </button>
                 </li>
               ))}
+              {/* exigido pelo plano grátis do Geoapify (server/routes/citySearch.js) */}
+              <li className="px-4 py-2 text-right text-[11px] text-zinc-400">
+                {t("Powered by")}{" "}
+                <a
+                  href="https://www.geoapify.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-red-600"
+                >
+                  Geoapify
+                </a>
+              </li>
             </ul>
           )}
         </div>

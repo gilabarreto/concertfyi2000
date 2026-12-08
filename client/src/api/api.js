@@ -46,12 +46,9 @@ export const getLyrics = (artist, song) => API("/lyrics", { params: { artist, so
 
 export const getYoutubeVideo = (artist, song) => API("/youtube", { params: { artist, song } });
 
-// Photon (OpenStreetMap) city autocomplete: public, no key, CORS-enabled.
-// Não passa pelo proxy — é a única chamada do client direto a terceiro.
-export const searchCities = (q) =>
-  request("https://photon.komoot.io/api/", {
-    params: { q, limit: 8, lang: "en", layer: "city" },
-  });
+// Autocomplete de cidade: Geoapify com Photon de reserva, pelo servidor (routes/citySearch.js).
+// 9 s cobre as duas fontes de 4 s cada lá dentro.
+export const searchCities = (q) => API("/city-search", { params: { q }, timeout: 9000 });
 
 export const getLocalEvents = (lat, long) => API("/ticketmaster/events", { params: { lat, long } });
 

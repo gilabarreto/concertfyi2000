@@ -125,20 +125,12 @@ export const useSpotifyTrack = (artist, song, token) => {
 export const useCitySearch = (query) => {
   return useQuery({
     queryKey: ["city-search", query],
-    queryFn: () =>
-      searchCities(query).then((res) =>
-        res.features.map(({ properties: p, geometry }) => ({
-          id: `${p.osm_type}${p.osm_id}`,
-          city: p.name,
-          state: p.state,
-          country: p.country,
-          countryCode: p.countrycode,
-          lat: geometry.coordinates[1],
-          lon: geometry.coordinates[0],
-        })),
-      ),
+    // o servidor já devolve { id, city, state, country, countryCode, lat, lon }
+    queryFn: () => searchCities(query),
     enabled: query.length >= 2,
     staleTime: 24 * 60 * 60 * 1000,
+    // o servidor já tenta a fonte de reserva; refazer aqui só dobraria a espera do erro
+    retry: false,
     placeholderData: keepPreviousData,
   });
 };
