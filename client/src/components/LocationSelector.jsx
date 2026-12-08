@@ -148,23 +148,9 @@ export default function LocationSelector({
               placeholder={t("Search location…")}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="bg-white w-full px-4 py-3 pr-20 border-b border-zinc-300 focus:outline-none focus:ring-2 focus:ring-red-600 text-sm"
+              className="bg-white w-full px-4 py-3 pr-12 border-b border-zinc-300 focus:outline-none focus:ring-2 focus:ring-red-600 text-sm"
               autoFocus
             />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput("");
-                  inputRef.current?.focus();
-                }}
-                className="absolute right-10 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-red-600 transition-colors bg-none border-none p-1 cursor-pointer"
-                title={t("Clear search")}
-                aria-label={t("Clear search")}
-              >
-                <Icon icon={faXmark} size="sm" />
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {
