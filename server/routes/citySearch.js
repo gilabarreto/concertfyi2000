@@ -67,17 +67,29 @@ function createCitySearchHandler({
     return fromPhoton(data.features);
   };
 
+  // Motivo curto e sem segredo de cada fonte que falhou: vai no log e no corpo do 502, para
+  // dar para diagnosticar abrindo o link no celular (2026-12-08, chave no Worker errado).
+  const reasonOf = (error) =>
+    error.name === "TimeoutError" ? "timeout" : String(error.status || error.message || "failed");
+
   const load = async (text) => {
+    const reasons = {};
     const key = apiKey();
     if (key) {
       try {
         return await geoapify(text, key);
       } catch (error) {
         // a mensagem do http.js traz a URL sem a querystring, então a chave não vaza
+        reasons.geoapify = reasonOf(error);
         console.error("city-search geoapify:", error.message);
       }
+    } else reasons.geoapify = "no key";
+    try {
+      return await photon(text);
+    } catch (error) {
+      reasons.photon = reasonOf(error);
+      throw Object.assign(new Error(JSON.stringify(reasons)), { reasons });
     }
-    return photon(text);
   };
 
   return async (req, res) => {
@@ -97,7 +109,7 @@ function createCitySearchHandler({
       return res.json(places);
     } catch (error) {
       console.error("city-search:", error.message);
-      return res.status(502).json({ error: "City search failed" });
+      return res.status(502).json({ error: "City search failed", reasons: error.reasons });
     }
   };
 }

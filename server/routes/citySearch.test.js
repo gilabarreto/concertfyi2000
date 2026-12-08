@@ -152,12 +152,27 @@ test("rejects a too short or too long query without calling anyone", async () =>
   assert.equal(called, false);
 });
 
-test("answers 502 when both sources fail", async () => {
+test("answers 502 with why each source failed, never the key", async () => {
   const handler = createCitySearchHandler({
-    apiKey: () => "key",
-    fetchJson: async () => {
-      throw new Error("down");
+    apiKey: () => "secret-key",
+    fetchJson: async (url) => {
+      if (url.includes("geoapify")) throw Object.assign(new Error("401"), { status: 401 });
+      throw Object.assign(new Error("aborted"), { name: "TimeoutError" });
     },
   });
-  assert.equal((await call(handler, { q: "Recife" })).status, 502);
+  const { status, body } = await call(handler, { q: "Recife" });
+  assert.equal(status, 502);
+  assert.deepEqual(body.reasons, { geoapify: "401", photon: "timeout" });
+  assert.doesNotMatch(JSON.stringify(body), /secret-key/);
+});
+
+test("says when the key is missing", async () => {
+  const handler = createCitySearchHandler({
+    apiKey: () => "",
+    fetchJson: async () => {
+      throw Object.assign(new Error("403"), { status: 403 });
+    },
+  });
+  const { body } = await call(handler, { q: "Recife" });
+  assert.deepEqual(body.reasons, { geoapify: "no key", photon: "403" });
 });
