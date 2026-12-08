@@ -21,7 +21,9 @@ const fromGeoapify = (results = []) =>
     .filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lon))
     .map((r) => ({
       id: r.place_id || `${r.lat},${r.lon}`,
-      city: r.city || r.name || r.address_line1,
+      // `name` é o lugar achado; `city` pode ser o município acima dele (uma vila vem com
+      // name "Recife de João André" e city "Cafarnaum")
+      city: r.name || r.city || r.address_line1,
       state: r.state || null,
       country: r.country || null,
       countryCode: r.country_code ? r.country_code.toUpperCase() : null,

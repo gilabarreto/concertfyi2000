@@ -80,6 +80,28 @@ test("asks Geoapify for cities only and answers in the client's shape", async ()
   assert.equal(sent[0].params.apiKey, "key");
 });
 
+test("names a village by itself, not by the municipality above it", async () => {
+  const handler = createCitySearchHandler({
+    apiKey: () => "key",
+    fetchJson: async () => ({
+      results: [
+        {
+          place_id: "v1",
+          name: "Recife de João André",
+          city: "Cafarnaum",
+          state: "Bahia",
+          country: "Brazil",
+          country_code: "br",
+          lat: -11.8454717,
+          lon: -41.5173869,
+        },
+      ],
+    }),
+  });
+  const { body } = await call(handler, { q: "Recife de" });
+  assert.equal(body[0].city, "Recife de João André");
+});
+
 test("caches by the normalized query", async () => {
   let calls = 0;
   const handler = createCitySearchHandler({
