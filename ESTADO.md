@@ -1,9 +1,11 @@
-# Estado — 2026-12-08
+# Estado — 2026-12-09
 
 Último commit relevante: `0841b43` (organização pelo graphify; grafo em `graphify-out/`, fora do git). Auditoria de artistas: `scripts/artist-audit.mjs`, weekly. Backlog completo em SUGESTOES_ATUALIZADO.md — só consultar quando o dono pedir.
 
 ## Agora
 
+- Weekly checks (2026-12-09): branch `fix/weekly-checks` com `ecac920` (audit instala deps) e `f25e409` (CVEs dev);
+  push em main não autorizado na sessão — dono faz merge. react-router 6 tem 2 CVEs novas: decidir migração p/ v7 (teto 270 kB estoura em +18 kB) ou exceção. Ver SUGESTOES.
 - Busca de cidade pelo Worker (`c5036fa`, `b581e08`, `7b66d10`): `/api/city-search`, Geoapify com secret de runtime
   `GEOAPIFY_API_KEY` no concertfyi-api (não em Build), cache no D1; 502 traz `reasons` por fonte. Funcionando em 2026-12-08.
   Photon de reserva dá timeout saindo da Cloudflare — dono decide se tira. "Searching…" ainda sem t(). Pushes com
