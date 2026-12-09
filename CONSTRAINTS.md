@@ -5,11 +5,11 @@ CONSTRAINTS.md — Pendências e Exceções
 ☑ Sair do GitHub Pages — feito em 2026-11-18: concertfyi.com no Worker concertfyi-web. 404 real resolvido (/artists/... responde 200), CSP por header com frame-ancestors, assets com cache de 1 ano.
 🟡 Decisões de qualidade (com vencimento ou gatilho)
 □ 87 achados de gitleaks no histórico da gh-pages — bundles com a chave pública do Maps. Sem vencimento; aceito (chave de browser é pública por design).
-□ 2 CVEs abertas no react-router 6.30.6 (GHSA-337j-9hxr-rhxg só afeta SSR — app não tem; GHSA-wrjc-x8rr-h8h6 é open redirect, mas as 6 chamadas prefixam segmento literal). Reavaliar se o app aceitar caminho vindo do usuário.
 □ Regras do React Compiler desligadas (15 regras do eslint-plugin-react-hooks v7; projeto em React 18, sem lentidão medida). Reavaliar ao migrar para React 19.
 □ Geolocalização pedida no carregamento da home — deliberado (carrossel é "shows perto de você"; há fallback São Paulo e LocationSelector). Reavaliar se a taxa de negação virar problema medido.
 □ Componentes e hooks sem teste — Vitest + jsdom + testing-library vetados em 2026-09-15. Reabrir ao primeiro bug que só um teste de hook pegaria (useGeolocation é o candidato).
 ⚪ Fechado (registro)
+☑ CVEs do react-router 6.30.6 — fechado em 2026-12-09: migração para o 7.18.7 corrigiu as 2 exceções antigas (GHSA-337j-9hxr-rhxg, GHSA-wrjc-x8rr-h8h6) e as 2 novas (GHSA-7m2v-44vx-v55w, GHSA-x8j4-g9rr-8j87); teto do bundle subiu para 290 kB.
 ☑ osv-scanner fora do npm run check — fechado em 2026-09-17: roda semanal em weekly-checks.yml, abrindo issue em vez de travar deploy. Continua fora do check diário de propósito.
 ☑ CSP sem frame-ancestors, report-uri, sandbox — frame-ancestors 'none' voltou com a saída do GitHub Pages (2026-11-18); report-uri e sandbox seguem de fora.
 ☑ Teto de bundle — 290 kB aplicado em build.chunkSizeWarningLimit no client/vite.config.js (era 270; subiu em 2026-12-09 para o react-router 7, decisão do dono).

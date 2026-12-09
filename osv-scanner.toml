@@ -4,13 +4,6 @@
 # um achado já respondido — e um alarme que toca certo toda semana é um alarme que se
 # aprende a desligar. Silenciadas aqui, a issue só nasce de coisa nova.
 #
-# Silenciar uma CVE é decisão de dono. Estas duas estão na tabela de Exceções do
-# CONSTRAINTS.md com o nome do Victor; qualquer outra entra aqui só depois de entrar lá.
-
-[[IgnoredVulns]]
-id = "GHSA-337j-9hxr-rhxg"
-reason = "react-router 6.30.6: só afeta hidratação de SSR, e este app não tem SSR. Fecha no react-router 7, que é major. Ver Exceções no CONSTRAINTS.md."
-
-[[IgnoredVulns]]
-id = "GHSA-wrjc-x8rr-h8h6"
-reason = "react-router 6.30.6: open redirect por caminho não confiável chegando ao navigate(). As seis navegações do app prefixam segmento literal, nenhuma aceita caminho digitado. Reavaliar se isso mudar — ver Exceções no CONSTRAINTS.md."
+# Silenciar uma CVE é decisão de dono: uma exceção entra aqui só depois de entrar na tabela
+# de Exceções do CONSTRAINTS.md. Vazio desde 2026-12-09: as duas do react-router 6 fecharam
+# com a migração para o 7.
