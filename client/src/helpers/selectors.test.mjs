@@ -479,3 +479,10 @@ test("sameArtistName: acento, apóstrofo tipográfico e caixa não separam", () 
   assert.ok(sameArtistName("Why?", "WHY?"));
   assert.ok(!sameArtistName("Why?", "Why"));
 });
+
+// O setlist.fm grava "Mach‐Hommy" com U+2010; a Ticketmaster, com o hífen do teclado.
+test("sameArtistName: hífen tipográfico vale o do teclado, hífen ausente não", () => {
+  assert.ok(sameArtistName("Mach-Hommy", "Mach\u2010Hommy"));
+  assert.ok(sameArtistName("Jay-Z", "Jay\u2013Z"));
+  assert.ok(!sameArtistName("Mach-Hommy", "Mach Hommy"));
+});
