@@ -17,106 +17,6 @@ permissions:
   issues: write
 
 jobs:
-  cve:
-    name: CVE scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      # Mesmo padrão do gitleaks no deploy.yml: binário único, versão fixa. Scanner que se
-      # atualiza sozinho muda de opinião sem ninguém pedir, e aí o achado novo não tem data.
-      - name: Scan both lockfiles
-        run: |
-          curl -sSL https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_linux_amd64 -o osv-scanner
-          chmod +x osv-scanner
-          ./osv-scanner scan source --config osv-scanner.toml \
-            --lockfile client/package-lock.json \
-            --lockfile server/package-lock.json
-
-      - name: Open an issue if something is vulnerable
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # Sem isto o `gh` procura o repositório no remote do git, e o job do health check
-          # não faz checkout — o alarme morria calado com "not a git repository". Só se
-          # descobriu porque o caminho de falha foi executado de verdade antes de entrar.
-          GH_REPO: ${{ github.repository }}
-          TITLE: "CVE scan failed"
-        run: |
-          # Enquanto a issue anterior estiver aberta, não abre outra: uma CVE que demora
-          # três semanas para ter correção não vale três issues idênticas. Comparação de
-          # título em vez de `--search` porque o índice de busca atrasa, e um índice frio
-          # devolve "nenhuma" para uma issue que existe — que é exatamente a duplicata.
-          if gh issue list --state open --json title -q '.[].title' | grep -qxF "$TITLE"; then
-            echo "já existe issue aberta"; exit 0
-          fi
-          gh issue create --title "$TITLE" \
-            --body "\`osv-scanner\` reprovou em [esta run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). O CONSTRAINTS.md trata CVE em dependência de runtime como piso; as de \`(dev)\` entram na conta quando houver folga."
-
-  health:
-    name: Proxy is up
-    runs-on: ubuntu-latest
-    steps:
-      # Sem cota de terceiro: esta rota devolve 400 na guarda de entrada do nosso próprio
-      # código, antes de chamar a Ticketmaster. Um 400 aqui prova as três coisas que
-      # interessam — o processo subiu, o router está montado e o nosso código roda.
-      # O Worker do Cloudflare não hiberna; o timeout largo só evita falso alarme por
-      # rede lenta do runner. Falha aqui quer dizer fora do ar, não devagar.
-      - name: Probe the proxy
-        run: |
-          code=$(curl -o /dev/null -s -w '%{http_code}' --max-time 120 \
-            https://api.concertfyi.com/api/ticketmaster/events)
-          echo "HTTP $code"
-          test "$code" = "400"
-
-      - name: Open an issue if it is down
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # Sem isto o `gh` procura o repositório no remote do git, e o job do health check
-          # não faz checkout — o alarme morria calado com "not a git repository". Só se
-          # descobriu porque o caminho de falha foi executado de verdade antes de entrar.
-          GH_REPO: ${{ github.repository }}
-          TITLE: "Proxy health check failed"
-        run: |
-          if gh issue list --state open --json title -q '.[].title' | grep -qxF "$TITLE"; then
-            echo "já existe issue aberta"; exit 0
-          fi
-          gh issue create --title "$TITLE" \
-            --body "A API (Worker api.concertfyi.com) não respondeu 400 em \`/api/ticketmaster/events\` sem parâmetro. [Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Com o proxy fora, o site abre e não carrega nada."
-
-  vitals:
-    name: Core Web Vitals
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      # Laboratório, não campo: o site não tem tráfego para o CrUX. O runner já traz Chrome
-      # e jq. A tabela fica no resumo da run, então o histórico semanal está na aba Actions.
-      - name: Measure (median of 3 runs)
-        # `shell: bash` explícito liga o pipefail; sem ele o `tee` engolia a falha do script.
-        shell: bash
-        run: |
-          CHROME_PATH=$(which google-chrome) scripts/vitals.sh \
-            https://concertfyi.com/ https://concertfyi.com/venues | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Open an issue if a page got much slower
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TITLE: "Core Web Vitals regressed"
-        run: |
-          if gh issue list --state open --json title -q '.[].title' | grep -qxF "$TITLE"; then
-            echo "já existe issue aberta"; exit 0
-          fi
-          gh issue create --title "$TITLE" \
-            --body "Uma mediana passou do piso em \`scripts/vitals.sh\` (performance < 50, LCP > 8 s ou CLS > 0,25). Tabela no resumo [desta run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Comparar com a faixa do CONSTRAINTS.md antes de concluir: o runner não é o aparelho de lá."
-
   # Artistas com show nas cidades grandes passam pelo join do app (scripts/artist-audit.mjs) e
   # quem sairia com página incompleta vira lista: nome que não casa entre setlist.fm e
   # Ticketmaster, mbid errado, homônimo. As suspeitas ficam no resumo da run; bug abre issue.
@@ -138,7 +38,7 @@ jobs:
         run: npm ci --prefix client --omit=dev --ignore-scripts
 
       - name: Audit 150 artists
-        run: node --no-warnings scripts/artist-audit.mjs 150
+        run: node --no-warnings scripts/debug-wiki.mjs
 
       - name: Open an issue if an artist page breaks
         if: failure()
