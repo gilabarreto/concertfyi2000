@@ -141,3 +141,30 @@ test("an a cappella group passes the artist filter", async () => {
   );
   assert.equal(res.body.title, "Pentatonix");
 });
+
+// Títulos da Wikipedia diferenciam caixa depois da primeira letra: "MISSIO_(band)" não existe.
+test("an all-caps name falls back to title case", async () => {
+  const urls = [];
+  const res = await call(async (url) => {
+    urls.push(url.split("/").pop());
+    if (url.endsWith("/Missio_(band)"))
+      return {
+        title: "Missio (duo)",
+        description: "American music duo",
+        extract: "Missio is a duo.",
+      };
+    throw { status: 404 };
+  }, "MISSIO");
+  assert.equal(res.body.title, "Missio (duo)");
+  assert.equal(urls[0], "MISSIO");
+  assert.ok(urls.includes("Missio"));
+});
+
+test("a mixed-case name is not retried in another case", async () => {
+  let calls = 0;
+  await call(async () => {
+    calls++;
+    throw { status: 404 };
+  }, "Foo Fighters");
+  assert.equal(calls, 5);
+});

@@ -21,9 +21,19 @@ function createWikipediaHandler({ fetchJson = request } = {}) {
       return res.status(400).json({ error: "Missing or invalid artist" });
     }
     const name = artist.trim();
+    // A Ticketmaster grita nomes ("MISSIO", "ILUKA") e o título da Wikipedia diferencia caixa
+    // depois da primeira letra. Nome todo em maiúsculas: depois do original, em Title Case.
+    // Fica nessa ordem para "KISS" e "ABBA", que são títulos em maiúsculas.
+    const names =
+      /\p{Lu}/u.test(name) && name === name.toUpperCase()
+        ? [name, name.toLowerCase().replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase())]
+        : [name];
+    const titles = names.flatMap((n) =>
+      ["", " (band)", " (musician)", " (singer)", " (rapper)"].map((suffix) => n + suffix),
+    );
     try {
-      for (const suffix of ["", " (band)", " (musician)", " (singer)", " (rapper)"]) {
-        const title = (name + suffix).replace(/ /g, "_");
+      for (const candidate of titles) {
+        const title = candidate.replace(/ /g, "_");
         let data;
         try {
           data = await fetchJson(
