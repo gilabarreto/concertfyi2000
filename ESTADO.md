@@ -4,7 +4,7 @@
 
 ## Agora
 
-- Weekly checks (2026-12-09): verde exceto audit. react-router 7.18.7 (`c0407cb`, teto 290 kB). Decidir Lower Definition (espaço no sameArtistName, issue #14).
+- Weekly checks todo verde em 2026-12-09 (run 48415134260; audit 0 bugs). react-router 7.18.7 (`c0407cb`, teto 290 kB). Branches `debug/*` e `fix/weekly-checks` no GitHub: dono apaga.
 - Busca de cidade pelo Worker (`c5036fa`, `b581e08`, `7b66d10`): `/api/city-search`, Geoapify com secret de runtime
   `GEOAPIFY_API_KEY` no concertfyi-api (não em Build), cache no D1; 502 traz `reasons` por fonte. Funcionando em 2026-12-08.
   Photon de reserva dá timeout saindo da Cloudflare — dono decide se tira. "Searching…" ainda sem t(). Pushes com
