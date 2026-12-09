@@ -129,3 +129,15 @@ test("invalid artist values never call Wikipedia", async () => {
     assert.equal(res.code, 400);
   }
 });
+
+test("an a cappella group passes the artist filter", async () => {
+  const res = await call(
+    async () => ({
+      title: "Pentatonix",
+      description: "American a cappella group",
+      extract: "Pentatonix is an American acappella group from Arlington, Texas.",
+    }),
+    "Pentatonix",
+  );
+  assert.equal(res.body.title, "Pentatonix");
+});
