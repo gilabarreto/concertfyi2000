@@ -97,10 +97,12 @@ export const fold = (value) =>
 // Além disso sem pontuação e espaço ("Rogers Arena" = "rogersarena"): nome de venue ou artista.
 export const nameKey = (value) => fold(value).replace(/[^\p{L}\p{N}]/gu, "");
 
-// O nome exato, com quatro folgas que não são fuzzy: caixa ("Why?"/"WHY?"), acento
+// O nome exato, com cinco folgas que não são fuzzy: caixa ("Why?"/"WHY?"), acento
 // ("Helene"/"Hélène" Grimaud), apóstrofo, aspas e hífen tipográficos ("Jason Bonham’s"/"Jason
-// Bonham's", "Mach‐Hommy"/"Mach-Hommy") e "X and His Band" = "X Band". Pontuação, espaço e
-// palavra a mais contam — artistKey (acima), que ignora tudo isso, é para achar o artista na busca.
+// Bonham's", "Mach‐Hommy"/"Mach-Hommy"), espaço ("lowerDEFINITION"/"Lower Definition") e
+// "X and His Band" = "X Band". Pontuação e palavra a mais contam — artistKey (acima), que
+// ignora tudo isso, é para achar o artista na busca. Este casamento só vale quando falta o
+// mbid de um dos lados (isArtist).
 const BAND = /\s+(and|&)\s+(his|her|their)\s+band$/i;
 const plain = (name) =>
   name
@@ -110,6 +112,7 @@ const plain = (name) =>
     .replace(/[“”]/g, '"')
     .replace(/[\u2010-\u2015\u2212]/g, "-")
     .replace(BAND, " Band")
+    .replace(/\s+/g, "")
     .toLowerCase();
 export const sameArtistName = (a, b) => !!a && !!b && (a === b || plain(a) === plain(b));
 

@@ -486,3 +486,11 @@ test("sameArtistName: hífen tipográfico vale o do teclado, hífen ausente não
   assert.ok(sameArtistName("Jay-Z", "Jay\u2013Z"));
   assert.ok(!sameArtistName("Mach-Hommy", "Mach Hommy"));
 });
+
+// O setlist.fm grava "lowerDEFINITION"; a Ticketmaster, "Lower Definition".
+test("sameArtistName: espaço não separa, pontuação continua separando", () => {
+  assert.ok(sameArtistName("Lower Definition", "lowerDEFINITION"));
+  assert.ok(sameArtistName("Rise Against", " Rise  Against "));
+  assert.ok(!sameArtistName("Why?", "Why"));
+  assert.ok(!sameArtistName("Lower Definition", "Lower-Definition"));
+});
