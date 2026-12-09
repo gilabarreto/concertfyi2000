@@ -131,6 +131,12 @@ jobs:
         with:
           node-version: 24
 
+      # O script importa os helpers do client, e selectors.js puxa i18n.js, que importa react.
+      # Sem node_modules em client/ ele morria em ERR_MODULE_NOT_FOUND antes do primeiro
+      # artista — e a issue dizia "achou bugs" quando nada tinha sido auditado.
+      - name: Install client dependencies
+        run: npm ci --prefix client --omit=dev --ignore-scripts
+
       - name: Audit 150 artists
         run: node --no-warnings scripts/artist-audit.mjs 150
 
