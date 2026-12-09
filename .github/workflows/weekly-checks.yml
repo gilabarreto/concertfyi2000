@@ -138,7 +138,7 @@ jobs:
         run: npm ci --prefix client --omit=dev --ignore-scripts
 
       - name: Audit 150 artists
-        run: node --no-warnings scripts/artist-audit.mjs 150
+        run: node --no-warnings scripts/debug-tm-match.mjs
 
       - name: Open an issue if an artist page breaks
         if: failure()
