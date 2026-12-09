@@ -20,7 +20,7 @@
     "globals": "^17.14.0",
     "nodemon": "^3.1.9",
     "prettier": "^3.10.1",
-    "wrangler": "^4.159.0"
+    "wrangler": "^4.172.1"
   },
   "overrides": {
     "nodemon": {
