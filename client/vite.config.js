@@ -64,7 +64,9 @@ export default defineConfig({
     // Este número tem de andar junto com a tabela de lá: os dois ratchets de 2026-09-15
     // (430 → 380 → 270) mexeram só no documento, e por dois dias o CONSTRAINTS.md afirmou
     // um teto que ninguém aplicava — sobravam 172 kB de folga silenciosa sobre a entrada.
-    chunkSizeWarningLimit: 270,
+    // 270 → 290 em 2026-12-09, decisão do dono: o react-router 7 (única correção de duas
+    // CVEs do 6.x) leva a entrada de 268,07 para 286,35 kB (+6,4 kB gzip).
+    chunkSizeWarningLimit: 290,
   },
   server: {
     port: 3000,

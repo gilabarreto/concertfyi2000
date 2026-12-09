@@ -12,7 +12,7 @@ CONSTRAINTS.md — Pendências e Exceções
 ⚪ Fechado (registro)
 ☑ osv-scanner fora do npm run check — fechado em 2026-09-17: roda semanal em weekly-checks.yml, abrindo issue em vez de travar deploy. Continua fora do check diário de propósito.
 ☑ CSP sem frame-ancestors, report-uri, sandbox — frame-ancestors 'none' voltou com a saída do GitHub Pages (2026-11-18); report-uri e sandbox seguem de fora.
-☑ Teto de bundle — 270 kB aplicado em build.chunkSizeWarningLimit no client/vite.config.js.
+☑ Teto de bundle — 290 kB aplicado em build.chunkSizeWarningLimit no client/vite.config.js (era 270; subiu em 2026-12-09 para o react-router 7, decisão do dono).
 ✅ Referência rápida — o piso (bloqueia)
 O quê	Regra	Comando
 Lint do client	0 achados	npm run lint --prefix client
